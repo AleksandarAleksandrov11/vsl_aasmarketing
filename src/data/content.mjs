@@ -34,40 +34,53 @@ export const META = {
 // Todas las capturas de reels se recortan a 4:5 con el mismo encuadre (`crop`,
 // en píxeles del original): fuera queda la franja de abajo con el contador de
 // Instagram o TikTok, que la página pone igual en todas, y no hay franjas negras.
-// Los dos reels de Exoneris (capturas de octubre de 2026): salen en el muro de
-// resultados, en el caso de éxito y en las historias destacadas.
+// Los dos reels principales de Exoneris (cifras del 7 de diciembre de 2026): salen
+// en el muro de resultados, en el caso de éxito y en las historias destacadas.
 const EXONERIS_REELS = [
   {
     src: 'img/cases/exoneris-de-quien-es-esta-casa.jpg',
-    views: '444 mil',
+    views: '752 mil',
     who: 'Exoneris Consulting',
-    alt: 'Reel de Javier Núñez, de Exoneris Consulting, sobre de quién es una casa abandonada, con 444 mil visualizaciones',
+    alt: 'Reel de Javier Núñez, de Exoneris Consulting, sobre de quién es una casa abandonada, con 752 mil visualizaciones',
     crop: { left: 0, top: 60, width: 405, height: 506 },
   },
   {
     src: 'img/cases/exoneris-pisos-baratos.jpg',
-    views: '249 mil',
+    views: '498 mil',
     who: 'Exoneris Consulting',
-    alt: 'Reel de Javier Núñez, de Exoneris Consulting, sobre dónde comprar pisos baratos, con 249 mil visualizaciones',
+    alt: 'Reel de Javier Núñez, de Exoneris Consulting, sobre dónde comprar pisos baratos, con 498 mil visualizaciones',
     crop: { left: 0, top: 60, width: 401, height: 501 },
   },
 ];
 
 // Cifra exacta de cada captura sacada del alt de index.html del origen. Se ordena
 // sola de más a menos visitas.
-const num = (views) => parseFloat(views.replace(',', '.'));
+// "1,1 M" son millones; lo demás, miles.
+const num = (views) => parseFloat(views.replace(',', '.')) * (/M/.test(views) ? 1000 : 1);
 export const RESULTS = [
-  { src: 'img/results/tatuajes-946mil.webp', views: '946 mil', who: 'Estudio de tatuajes', alt: 'Reel de un estudio de tatuajes con 946 mil visualizaciones', crop: { left: 0, top: 200, width: 800, height: 1000 } },
+  { src: 'img/results/tatuajes-1-1m.webp', views: '1,1 M', who: 'Estudio de tatuajes', alt: 'Reel de un estudio de tatuajes con 1,1 millones de visualizaciones', crop: { left: 0, top: 200, width: 800, height: 1000 } },
   { src: 'img/results/vdn-performance-406mil.webp', views: '406 mil', who: 'VDN Performance', alt: 'Reel de VDN Performance sobre los mejores coches por menos de 3.000 euros, con más de 406 mil visualizaciones', crop: { left: 44, top: 0, width: 712, height: 890 } },
   { src: 'img/results/vdn-performance-307mil.webp', views: '306,9 mil', who: 'VDN Performance', alt: 'Reel de VDN Performance sobre los mejores coches por menos de 5.000 euros, con 306,9 mil visualizaciones', crop: { left: 19, top: 0, width: 762, height: 952 } },
-  { src: 'img/results/tatuajes-250mil.webp', views: '257 mil', who: 'Estudio de tatuajes', alt: 'Reel de un estudio de tatuajes sobre las zonas que más duelen al tatuarse, con 257 mil visualizaciones', crop: { left: 0, top: 255, width: 800, height: 1000 } },
+  { src: 'img/results/tatuajes-551mil.webp', views: '551 mil', who: 'Estudio de tatuajes', alt: 'Reel de un estudio de tatuajes sobre las zonas que más duelen al tatuarse, con 551 mil visualizaciones', crop: { left: 0, top: 255, width: 800, height: 1000 } },
   ...EXONERIS_REELS,
-  { src: 'img/results/wash-go-detailing-110mil.webp', views: '110 mil', who: 'Wash & Go Detailing', alt: 'Reel de presentación de Wash & Go Detailing con 110 mil visualizaciones', crop: { left: 0, top: 200, width: 800, height: 1000 } },
-  { src: 'img/results/michel-tobias-80mil.webp', views: '80,3 mil', who: 'Míchel Tobías, psicólogo deportivo', alt: 'Reel de Míchel Tobías, psicólogo deportivo, con 80,3 mil visualizaciones', crop: { left: 0, top: 0, width: 800, height: 1000 } },
+  { src: 'img/results/wash-go-detailing-111mil.webp', views: '111 mil', who: 'Wash & Go Detailing', alt: 'Reel de presentación de Wash & Go Detailing con 111 mil visualizaciones', crop: { left: 0, top: 200, width: 800, height: 1000 } },
+  { src: 'img/results/michel-tobias-174mil.webp', views: '174 mil', who: 'Míchel Tobías, psicólogo deportivo', alt: 'Reel de Míchel Tobías, psicólogo deportivo, sobre para qué sirve la cinta, con 174 mil visualizaciones', crop: { left: 0, top: 0, width: 800, height: 1000 } },
   { src: 'img/results/vdn-performance-54mil.webp', views: '53,8 mil', who: 'VDN Performance', alt: 'Reel de VDN Performance con 53,8 mil visualizaciones', crop: { left: 29, top: 0, width: 742, height: 927 } },
-  { src: 'img/results/wash-go-detailing-52mil.webp', views: '52,4 mil', who: 'Wash & Go Detailing', alt: 'Reel de Wash & Go Detailing con un Volvo XC40, con 52,4 mil visualizaciones', crop: { left: 0, top: 200, width: 800, height: 1000 } },
-  { src: 'img/results/psicologia-gloria-37mil.webp', views: '37,1 mil', who: 'Gloria Díaz, psicóloga', alt: 'Reel de la psicóloga Gloria Díaz con 37,1 mil visualizaciones', crop: { left: 0, top: 100, width: 800, height: 1000 } },
-  { src: 'img/results/psicologia-33mil.webp', views: '33,2 mil', who: 'Consulta de psicología', alt: 'Reel de una consulta de psicología con 33,2 mil visualizaciones', crop: { left: 0, top: 267, width: 800, height: 1000 } },
+  { src: 'img/results/wash-go-detailing-54mil.webp', views: '53,8 mil', who: 'Wash & Go Detailing', alt: 'Reel de Wash & Go Detailing con un Volvo XC40, con 53,8 mil visualizaciones', crop: { left: 0, top: 200, width: 800, height: 1000 } },
+  { src: 'img/results/psicologia-gloria-38mil.webp', views: '38,3 mil', who: 'Gloria Díaz, psicóloga', alt: 'Reel de la psicóloga Gloria Díaz con 38,3 mil visualizaciones', crop: { left: 0, top: 100, width: 800, height: 1000 } },
+  { src: 'img/results/psicologia-37mil.webp', views: '37,4 mil', who: 'Consulta de psicología', alt: 'Reel de una consulta de psicología sobre cuando el enamoramiento acaba, con 37,4 mil visualizaciones', crop: { left: 0, top: 267, width: 800, height: 1000 } },
+  // Capturas del 7 de diciembre de 2026 (unos 400 px de ancho).
+  { src: 'img/results/animacion-359mil.webp', views: '359 mil', who: 'Vídeo animado', alt: 'Reel animado sobre unas pastillas, con 359 mil visualizaciones', crop: { left: 0, top: 14, width: 398, height: 498 } },
+  { src: 'img/results/tatuajes-154mil.webp', views: '153,8 mil', who: 'Estudio de tatuajes', alt: 'Reel de un estudio de tatuajes sobre los mitos de los tatuajes, con 153,8 mil visualizaciones', crop: { left: 13, top: 0, width: 370, height: 463 } },
+  { src: 'img/results/michel-tobias-105mil.webp', views: '105 mil', who: 'Míchel Tobías, psicólogo deportivo', alt: 'Reel de Míchel Tobías, psicólogo deportivo, sobre la psicología por posición, con 105 mil visualizaciones', crop: { left: 0, top: 0, width: 398, height: 498 } },
+  { src: 'img/results/tatuajes-89mil.webp', views: '88,8 mil', who: 'Estudio de tatuajes', alt: 'Reel de un estudio de tatuajes sobre el spray que calma el dolor, con 88,8 mil visualizaciones', crop: { left: 0, top: 113, width: 399, height: 499 } },
+  { src: 'img/results/animacion-86mil.webp', views: '85,9 mil', who: 'Vídeo animado', alt: 'Reel animado sobre cómo coger un móvil que se cae, con 85,9 mil visualizaciones', crop: { left: 0, top: 115, width: 403, height: 504 } },
+  { src: 'img/results/exoneris-casa-20000-euros.webp', views: '52,9 mil', who: 'Exoneris Consulting', alt: 'Reel de Javier Núñez, de Exoneris Consulting, sobre una casa por 20.000 euros, con 52,9 mil visualizaciones', crop: { left: 0, top: 45, width: 404, height: 505 } },
+  { src: 'img/results/exoneris-te-ocupan-la-casa.webp', views: '47,5 mil', who: 'Exoneris Consulting', alt: 'Reel de Javier Núñez, de Exoneris Consulting, sobre qué no decir si te ocupan la casa, con 47,5 mil visualizaciones', crop: { left: 0, top: 45, width: 400, height: 500 } },
+  { src: 'img/results/exoneris-filtro-boe.webp', views: '43,4 mil', who: 'Exoneris Consulting', alt: 'Reel de Javier Núñez, de Exoneris Consulting, sobre el filtro del BOE que nadie usa, con 43,4 mil visualizaciones', crop: { left: 0, top: 45, width: 396, height: 495 } },
+  { src: 'img/results/michel-tobias-32mil.webp', views: '32 mil', who: 'Míchel Tobías, psicólogo deportivo', alt: 'Reel de Míchel Tobías, psicólogo deportivo, sobre jugar con presión, con 32 mil visualizaciones', crop: { left: 0, top: 0, width: 399, height: 499 } },
+  { src: 'img/results/tatuajes-22mil.webp', views: '22,1 mil', who: 'Estudio de tatuajes', alt: 'Reel de un estudio de tatuajes con ideas de tatuajes según tu edad, con 22,1 mil visualizaciones', crop: { left: 0, top: 92, width: 400, height: 500 } },
+  { src: 'img/results/tatuajes-21mil.webp', views: '20,8 mil', who: 'Estudio de tatuajes', alt: 'Reel de un estudio de tatuajes sobre los tatuajes que peor envejecen, con 20,8 mil visualizaciones', crop: { left: 0, top: 129, width: 399, height: 499 } },
 ].sort((a, b) => num(b.views) - num(a.views));
 
 export const HERO = {
@@ -77,7 +90,7 @@ export const HERO = {
   note: 'Te lo mando por WhatsApp en menos de 24 horas. Sin llamadas.',
   trust: [RATING, '+30 cuentas', '+20 M de visitas'], // la primera lleva la estrella
   // Los tres reels con más visitas: el del centro, el de más.
-  cards: ['406 mil', '946 mil', '306,9 mil'].map((v) => RESULTS.find((r) => r.views === v)),
+  cards: ['406 mil', '1,1 M', '306,9 mil'].map((v) => RESULTS.find((r) => r.views === v)),
 };
 
 // Banda de cifras en bucle (solo cifras confirmadas: web, casos y capturas).
@@ -88,7 +101,7 @@ export const STATS = [
   { value: '+30', label: 'cuentas gestionadas' },
   { value: '+2,5 M', label: 'visitas en menos de 2 meses' },
   { value: '+500', label: 'vídeos editados' },
-  { value: '+4.000', label: 'seguidores nuevos con un solo vídeo' },
+  { value: '+5.000', label: 'seguidores nuevos con un solo vídeo' },
   { value: '+11.000', label: 'seguidores para un solo cliente' },
   { value: '5,0', label: 'en Google', star: true },
 ];
@@ -122,35 +135,34 @@ export const VDN = {
   videos: RESULTS.filter((r) => r.who === 'VDN Performance').slice(0, 2),
 };
 
-// Caso actualizado con las capturas del 4 de noviembre de 2026. Sus dos reels:
-// "¿Dónde comprar pisos baratos?" (249.863 reproducciones, 200.665 espectadores,
-// 2.149 seguidores nuevos) y "¿De quién es esta casa?" (444.609 reproducciones,
-// 364.590 espectadores, 2.550 seguidores nuevos, 7.475 me gusta, 742 comentarios,
-// 210 republicaciones y 3.929 veces compartido). Entre los dos: 694.472
-// reproducciones, 565.255 espectadores y 4.699 seguidores nuevos. La cuenta tiene
-// 4.567 seguidores con 11 publicaciones (en el titular, "+4.500", para no pasar
-// de lo que se ve en el perfil).
+// Caso actualizado con las capturas del 7 de diciembre de 2026. Sus dos reels:
+// "¿De quién es esta casa?" (752.719 reproducciones, 586.084 espectadores, 5.076
+// seguidores nuevos) y "¿Dónde comprar pisos baratos?" (498.694 reproducciones,
+// 392.396 espectadores, 5.411 seguidores nuevos). Entre los dos: 1.251.413
+// reproducciones, 978.480 espectadores y 10.487 seguidores nuevos. La cuenta tiene
+// 11,3 mil seguidores con 31 publicaciones. Las interacciones (7.475 me gusta, 742
+// comentarios) son de la captura del 4 de noviembre y solo salen en las historias.
 export const EXONERIS = {
-  title: '2 vídeos: +4.500 seguidores nuevos',
+  title: '2 vídeos: +10.000 seguidores nuevos',
   client: 'Javier Núñez',
   sector: 'Exoneris Consulting, subastas y NPL',
   // La foto de su perfil, recortada de la captura.
   avatar: { src: 'img/cases/exoneris-perfil.jpg', crop: { left: 48, top: 26, width: 256, height: 256 } },
   kpis: [
-    { value: '+694 mil', label: 'visitas' },
-    { value: '+565 mil', label: 'personas los vieron' },
-    { value: '4.567', label: 'seguidores en la cuenta' },
+    { value: '+1,2 M', label: 'visitas' },
+    { value: '+978 mil', label: 'personas los vieron' },
+    { value: '11,3 mil', label: 'seguidores en la cuenta' },
   ],
   reels: EXONERIS_REELS,
   videos: EXONERIS_REELS,
-  account: [{ src: 'img/cases/exoneris-perfil.jpg', crop: { left: 0, top: 0, width: 1206, height: 300 }, alt: 'Perfil de Instagram de Javier Núñez (Subastas y NPL) con 11 publicaciones y 4.567 seguidores' }],
+  account: [{ src: 'img/cases/exoneris-perfil.jpg', crop: { left: 0, top: 0, width: 1206, height: 300 }, alt: 'Perfil de Instagram de Javier Núñez (Subastas y NPL) con 31 publicaciones y 11,3 mil seguidores' }],
   // Estadísticas de cada reel, en el mismo orden que EXONERIS_REELS.
   stats: [
-    { src: 'img/cases/exoneris-estadisticas-casa.jpg', alt: 'Estadísticas del reel sobre de quién es una casa abandonada: 444.609 reproducciones, 364.590 espectadores, 16 segundos de tiempo medio de reproducción y 2.550 seguidores nuevos' },
-    { src: 'img/cases/exoneris-estadisticas-pisos.jpg', alt: 'Estadísticas del reel sobre dónde comprar pisos baratos: 249.863 reproducciones, 200.665 espectadores, 15 segundos de tiempo medio de reproducción y 2.149 seguidores nuevos' },
+    { src: 'img/cases/exoneris-estadisticas-casa.jpg', alt: 'Estadísticas del reel sobre de quién es una casa abandonada: 752.719 reproducciones, 586.084 espectadores, 16 segundos de tiempo medio de reproducción y 5.076 seguidores nuevos' },
+    { src: 'img/cases/exoneris-estadisticas-pisos.jpg', alt: 'Estadísticas del reel sobre dónde comprar pisos baratos: 498.694 reproducciones, 392.396 espectadores, 15 segundos de tiempo medio de reproducción y 5.411 seguidores nuevos' },
   ],
   // Solo en las historias destacadas: el perfil (nombre y cifras, sin la biografía).
-  profile: { src: 'img/cases/exoneris-perfil.jpg', crop: { left: 0, top: 0, width: 1206, height: 300 }, alt: 'Perfil de Instagram de Javier Núñez (Subastas y NPL) con 11 publicaciones y 4.567 seguidores' },
+  profile: { src: 'img/cases/exoneris-perfil.jpg', crop: { left: 0, top: 0, width: 1206, height: 300 }, alt: 'Perfil de Instagram de Javier Núñez (Subastas y NPL) con 31 publicaciones y 11,3 mil seguidores' },
   engagement: { src: 'img/cases/exoneris-interacciones-casa.jpg', alt: 'Interacciones del reel sobre de quién es una casa abandonada: 7.475 me gusta, 742 comentarios, 210 republicaciones y 3.929 veces compartido' },
 };
 
@@ -167,12 +179,12 @@ export const WORK = [
 export const ACCOUNTS = [
   ['alex-zsurzs', 'Alex Zsurzs', '', '59,1 mil'],
   ['david-archilla', 'David Archilla', 'nutrición', '19 mil'],
+  ['javier-nunez-exoneris', 'Javier Núñez', 'subastas y NPL', '11,3 mil'],
   ['gerard-rehabilitywod', 'Gerard', 'fisioterapeuta en CrossFit', '8.975'],
   ['paula-martinez', 'Paula Martínez', '', '7.772'],
   ['daniel-pueyo', 'Daniel Pueyo', 'entrenador online', '5.784'],
   ['marisa-le-fay', 'Marisa Le Fay', 'tarot y guía del alma', '4.878'],
   ['javier-ruiz-vytalgroup', 'Javier Ruiz', 'fisio y equipos médicos', '4.784'],
-  ['javier-nunez-exoneris', 'Javier Núñez', 'subastas y NPL', '4.567'],
   ['pao-guarino', 'Pao Guarino', 'registros akáshicos y tarot', '3.878'],
   ['wash-go-detailing', 'Wash & Go Detailing', '', '3.159'],
   ['logolea', 'LogoLEA', 'logopedia y psicología en Madrid', '2.616'],

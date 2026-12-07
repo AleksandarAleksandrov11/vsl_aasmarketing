@@ -94,8 +94,8 @@ Pensada para el móvil: 9,7 pantallas a 390x844 y el formulario empieza a los
 sin punto final y con una sola tipografía.
 
 1. **Hero:** "Más clientes desde tus redes sociales" en tres líneas fijas, una
-   frase, el botón, la nota y la línea de confianza. Debajo, los tres reels con más visitas (946 mil, +406 mil
-   y 306,9 mil). Sin altura mínima: las cifras empiezan justo después.
+   frase, el botón, la nota y la línea de confianza. Debajo, tres reels: 1,1 M en el centro, +406 mil
+   y 306,9 mil a los lados. Sin altura mínima: las cifras empiezan justo después.
 2. **Cifras:** banda negra en bucle infinito hacia la izquierda con diez cifras
    confirmadas, cada una centrada. Siempre en movimiento, sin botón de pausa;
    solo se queda quieta si el móvil tiene activado "reducir movimiento"
@@ -411,12 +411,11 @@ la página publicada). Búscalos con `grep -rn "PENDIENTE\|REVISAR" src docs .en
   identificadores publicitarios en el navegador sin permiso no lo admite la
   LSSI. Como el formulario está en la misma página, los eventos llevan los
   mismos datos. Con consentimiento se guardan en sessionStorage como antes.
-- **Caso Exoneris actualizado** con las capturas del 4 de noviembre de 2026: sus
-  dos reels suman más de 694 mil visitas y más de 565 mil personas los vieron
-  ("¿Dónde comprar pisos baratos?", 249 mil y 2.149 seguidores nuevos; "¿De quién
-  es esta casa?", 444 mil y 2.550 seguidores nuevos, con 742 comentarios), y la
-  cuenta tiene 4.567 seguidores. El titular dice "+4.500 seguidores nuevos"
-  aunque las estadísticas suman 4.699, para no pasar de lo que se ve en el perfil.
+- **Caso Exoneris actualizado** con las capturas del 7 de diciembre de 2026: sus
+  dos reels suman más de 1,2 millones de visitas y más de 978 mil personas los
+  vieron ("¿De quién es esta casa?", 752 mil y 5.076 seguidores nuevos; "¿Dónde
+  comprar pisos baratos?", 498 mil y 5.411 seguidores nuevos), y la cuenta tiene
+  11,3 mil seguidores. El titular dice "+10.000 seguidores nuevos" (suman 10.487).
 - **Perfil del formulario:** acepta @usuario, usuario o una URL de Instagram,
   TikTok o web. Si alguien escribe otra cosa (por ejemplo, el nombre del
   negocio o "no tengo"), se guarda tal cual en lugar de bloquear el envío.
