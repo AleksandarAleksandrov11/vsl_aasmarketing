@@ -108,7 +108,7 @@ sin punto final y con una sola tipografía.
    (cliente, titular, cifras, la captura real de la cuenta y, de más a menos
    visitas, sus vídeos con las visitas: dos en VDN y, en Javier, cada uno con sus
    estadísticas al lado).
-5. **Más de 10 millones de visitas generadas:** las once capturas de reels, de
+5. **Más de 20 millones de visitas generadas:** las once capturas de reels, de
    más a menos visitas, todas con el mismo recorte y contador.
 6. **¿Te suena? + Así trabajo:** los tres problemas en rojo y cinco pasos
    (estudio tu sector, escribo tus guiones, voy a grabar a tu negocio, edito y

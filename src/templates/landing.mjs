@@ -6,7 +6,7 @@
 
 import { esc, icon, picture, sprite, stars } from '../../scripts/lib/html.mjs';
 import {
-  SITE, CTA, RATING, META, HERO, STEPS, AUDIENCE, HEADLINES, STATS, PAINS, RESULTS, VDN, EXONERIS, WORK, ACCOUNTS, TESTIMONIALS,
+  SITE, CTA, RATING, META, HERO, STEPS, HEADLINES, STATS, PAINS, RESULTS, VDN, EXONERIS, WORK, ACCOUNTS, TESTIMONIALS,
   ABOUT, FORM, FAQS, CLOSING,
 } from '../data/content.mjs';
 import { SERVICIOS, SECTORES, PRESUPUESTOS } from '../../shared/options.js';
@@ -93,10 +93,6 @@ async function cases(ctx) {
     <div class="cases">
       ${await caseCard(ctx, VDN, { id: 'vdn', avatar: vdnAvatar })}
       ${await caseCard(ctx, EXONERIS, { id: 'exoneris', avatar: exAvatar })}
-    </div>
-    <div class="audience">
-      <h2 class="h2" id="t-quien">${esc(AUDIENCE.title)}</h2>
-      <p class="lead">${esc(AUDIENCE.text)}</p>
     </div>
     <div class="cta-row">${ctaBtn()}</div>
   </div>

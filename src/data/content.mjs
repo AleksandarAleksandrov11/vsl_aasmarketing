@@ -28,7 +28,7 @@ export const META = {
     'Cuéntame tu negocio y te preparo un plan para tus redes: qué cambiar en tu perfil, qué vídeos grabar y cómo usar los anuncios. Por WhatsApp en menos de 24 horas.',
   ogTitle: 'Un plan para que tus redes te traigan clientes',
   ogDescription:
-    'Para negocios que ya tienen clientes y quieren que las redes les traigan más. Te preparo un plan y te lo mando por WhatsApp en menos de 24 horas.',
+    'Para negocios nuevos o que ya tienen clientes y quieren que las redes les traigan más. Te preparo un plan y te lo mando por WhatsApp en menos de 24 horas.',
 };
 
 // Todas las capturas de reels se recortan a 4:5 con el mismo encuadre (`crop`,
@@ -73,24 +73,23 @@ export const RESULTS = [
 export const HERO = {
   // Una línea por elemento: el titular corta siempre igual (sin saltos al cargar la fuente).
   title: ['Más clientes', 'desde tus', 'redes sociales'],
-  sub: 'Para negocios que ya tienen clientes y quieren que las redes les traigan más.',
+  sub: 'Para negocios nuevos o que ya tienen clientes y quieren que las redes les traigan más.',
   note: 'Te lo mando por WhatsApp en menos de 24 horas. Sin llamadas.',
-  trust: [RATING, '+25 cuentas', '+10 M de visitas'], // la primera lleva la estrella
+  trust: [RATING, '+30 cuentas', '+20 M de visitas'], // la primera lleva la estrella
   // Los tres reels con más visitas: el del centro, el de más.
   cards: ['406 mil', '946 mil', '306,9 mil'].map((v) => RESULTS.find((r) => r.views === v)),
 };
 
 // Banda de cifras en bucle (solo cifras confirmadas: web, casos y capturas).
 export const STATS = [
-  { value: '+10 M', label: 'visitas en vídeos de clientes' },
-  { value: '+2.500', label: 'leads con Meta Ads en 2 meses' },
-  { value: '946 mil', label: 'visitas en un solo reel' },
-  { value: '+25', label: 'cuentas gestionadas' },
+  { value: '+20 M', label: 'visitas en vídeos de clientes' },
+  { value: '+5.000', label: 'leads con Meta Ads en 3 meses' },
+  { value: '1,1 M', label: 'visitas en un solo reel' },
+  { value: '+30', label: 'cuentas gestionadas' },
   { value: '+2,5 M', label: 'visitas en menos de 2 meses' },
-  { value: '+300', label: 'vídeos editados' },
-  { value: '24 h', label: 'para mandarte tu plan' },
-  { value: '2.550', label: 'seguidores nuevos con un solo vídeo' },
-  { value: '+5.000', label: 'seguidores para un solo cliente' },
+  { value: '+500', label: 'vídeos editados' },
+  { value: '+4.000', label: 'seguidores nuevos con un solo vídeo' },
+  { value: '+11.000', label: 'seguidores para un solo cliente' },
   { value: '5,0', label: 'en Google', star: true },
 ];
 
@@ -102,8 +101,8 @@ export const PAINS = [
 
 // Titulares con cifras (los demás titulares de sección están en la plantilla).
 export const HEADLINES = {
-  results: 'Más de 10 millones de visitas generadas',
-  accounts: 'Más de 25 cuentas confían en nosotros',
+  results: 'Más de 20 millones de visitas generadas',
+  accounts: 'Más de 30 cuentas confían en nosotros',
 };
 
 export const VDN = {
@@ -112,7 +111,7 @@ export const VDN = {
   sector: 'Reprogramaciones de coches en Madrid',
   logo: 'img/cases/vdn-logo.webp',
   kpis: [
-    { value: '+2.500', label: 'leads con Meta Ads en 2 meses' },
+    { value: '+5.000', label: 'leads con Meta Ads en 3 meses' },
     { value: '+5.000', label: 'seguidores entre todas las plataformas' },
   ],
   account: [
@@ -237,7 +236,7 @@ export const TESTIMONIALS = [
 export const ABOUT = {
   title: 'Soy Aleks',
   lines: [
-    'Llevo las redes y los anuncios de más de 25 cuentas y voy yo a grabar a cada negocio.',
+    'Llevo las redes y los anuncios de más de 30 cuentas y voy yo a grabar a cada negocio.',
     'Trabajo con un número limitado de plazas para que cada cuenta tenga resultados.',
   ],
 };
@@ -257,10 +256,6 @@ export const STEPS = [
   'Si te encaja, me encargo de todo: grabo en tu negocio, edito, publico y llevo los anuncios. Cada mes te enseño los números.',
 ];
 
-export const AUDIENCE = {
-  title: 'Con quién trabajo',
-  text: 'Trabajo sobre todo con negocios que ya tienen clientes y venden servicios de valor: clínicas, centros de estética, inmobiliarias, despachos, talleres y negocios locales. Negocios donde un cliente nuevo al mes ya paga lo que inviertes en redes.',
-};
 
 // `review` marca respuestas redactadas o adaptadas que Aleks debe confirmar.
 export const FAQS = [
@@ -272,7 +267,7 @@ export const FAQS = [
   { q: '¿Vienes a mi ciudad?', a: 'Sí. Me desplazo por toda España y Europa. Lo vemos cuando te mande el plan.', review: 'REVISAR: adaptada a la oferta nueva (antes terminaba en otro paso que ya no existe)' },
   { q: '¿Cuánto cuesta?', a: 'Depende de lo que necesites. Junto con el plan te mando un precio cerrado, sin sorpresas.' },
   { q: '¿Hay plazas?', a: 'Trabajo con un número limitado de cuentas a la vez para que cada una tenga resultados. Si ahora no hay hueco, te lo digo al mandarte el plan.' },
-  { q: '¿Cuándo se notan los resultados con Meta Ads?', a: 'Depende del sector y del presupuesto, pero una campaña bien montada suele traer contactos desde la primera semana. Con VDN Performance superamos los 2.500 leads en 2 meses.' },
+  { q: '¿Cuándo se notan los resultados con Meta Ads?', a: 'Depende del sector y del presupuesto, pero una campaña bien montada suele traer contactos desde la primera semana. Con VDN Performance superamos los 5.000 leads en 3 meses.' },
   { q: '¿Qué necesito para empezar?', a: 'Con saber a qué te dedicas y tener tu Instagram, tu TikTok o tu web es suficiente. Con eso preparo tu plan. Del resto te guío yo paso a paso.', review: 'REVISAR: adaptada de la respuesta de la web a la oferta nueva' },
 ];
 

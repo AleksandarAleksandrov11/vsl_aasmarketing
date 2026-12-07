@@ -149,7 +149,7 @@ test('solo cifras confirmadas en la landing', async () => {
   const numbers = new Set((text.match(/(?<![\p{L}\d])[+<]?\d[\d.,]*\d(?:\s?(?:millones|mil|M)\b)?|(?<![\p{L}\d])[+<]?\d(?:\s?(?:millones|mil|M)\b)?/gu) || []).map((n) => n.trim()));
   const allowed = [
     // Agencia y casos (sección 3 del encargo y web aasmarketing.com)
-    '+10 M', '10 millones', '+2.500', '2.500', '+300', '+25', '25', '5,0', '+5.000', '2,5 millones', '+2,5 M', '<3', '3', '2', '24',
+    '+20 M', '20 millones', '+30', '+500', '+4.000', '+11.000', '1,1 M', '5,0', '+5.000', '2,5 millones', '+2,5 M', '<3', '3', '2', '24',
     // Exoneris (capturas del 4 de noviembre de 2026)
     '+694 mil', '694 mil', '+565 mil', '565 mil', '+4.500', '4.500', '4.567', '444 mil', '249 mil', '444.609', '364.590', '2.550',
     '249.863', '200.665', '2.149', '15', '16',

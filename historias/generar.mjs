@@ -297,7 +297,7 @@ const items = (list, ic) => `<div class="items">${list.map(([t, d]) => `<div cla
 async function clientes() {
   // Sin CreArte en las historias (por petición suya).
   const accs = await Promise.all(ACCOUNTS.filter((a) => a.file !== 'crearte').map((a) => cropped(`img/accounts/${a.file}.webp`)));
-  // "+10 millones": las 9 con más visitas. "Vídeos que traen clientes": las
+  // "+20 millones": las 9 con más visitas. "Vídeos que traen clientes": las
   // demás y tres más de VDN, de más a menos visitas.
   const vdnBest = [...RESULTS.filter((r) => r.who === 'VDN Performance'), ...VDN_EXTRA]
     .sort((a, b) => parseFloat(b.views.replace(',', '.')) - parseFloat(a.views.replace(',', '.')));
@@ -313,7 +313,7 @@ async function clientes() {
     ['01-cuentas', doc(`${top('Clientes')}
 <div class="safe center">
   <p class="eyebrow">Confían en nosotros</p>
-  <h2 class="h">+25 cuentas</h2>
+  <h2 class="h">+30 cuentas</h2>
   <p class="lead">Marcas personales y negocios que ya crecen en redes con nosotros.</p>
   <div class="accs">${accs.slice(0, 12).map((src) => `<img src="${src}">`).join('')}</div>
 </div>${foot()}`)],
@@ -326,7 +326,7 @@ async function clientes() {
     ['03-visitas', doc(`${top('Resultados')}
 <div class="safe center">
   <p class="eyebrow">Visitas generadas</p>
-  <h2 class="h">+10 millones</h2>
+  <h2 class="h">+20 millones</h2>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:790px;margin:44px auto 0">
     ${(await Promise.all(RESULTS.slice(0, 9).map((r) => reel(r, { small: true, caption: false })))).join('')}
   </div>
@@ -335,7 +335,7 @@ async function clientes() {
 <div class="safe center">
   ${who(vdnLogo, VDN)}
   <h2 class="case-t" style="margin-top:32px;font-size:64px">${esc(VDN.title)}</h2>
-  <div class="kpis" style="margin-top:30px;padding:24px 0"><div><b style="font-size:58px">+2.500</b><span>leads con Meta Ads en 2 meses</span></div><div><b style="font-size:58px">+5.000</b><span>seguidores entre todas las plataformas</span></div></div>
+  <div class="kpis" style="margin-top:30px;padding:24px 0"><div><b style="font-size:58px">+5.000</b><span>leads con Meta Ads en 3 meses</span></div><div><b style="font-size:58px">+5.000</b><span>seguidores entre todas las plataformas</span></div></div>
   <p class="stat-t" style="margin-top:28px;text-align:center">Sus 6 mejores vídeos</p>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:660px;margin:16px auto 0">
     ${(await Promise.all(vdnBest.map((r) => reel(r, { small: true, caption: false })))).join('')}
@@ -417,9 +417,9 @@ async function sobreMi() {
   <p class="eyebrow">En números</p>
   <h2 class="h m">Lo que llevamos</h2>
   <div class="tiles">
-    <div class="tile"><b>+25</b><span>cuentas gestionadas</span></div>
-    <div class="tile"><b>+300</b><span>vídeos editados</span></div>
-    <div class="tile"><b>+10 M</b><span>visitas generadas</span></div>
+    <div class="tile"><b>+30</b><span>cuentas gestionadas</span></div>
+    <div class="tile"><b>+500</b><span>vídeos editados</span></div>
+    <div class="tile"><b>+20 M</b><span>visitas generadas</span></div>
     <div class="tile"><b>${icon.star({ size: 56 })}5,0</b><span>${esc(RATING.replace('5,0 ', ''))}</span></div>
   </div>
   <span class="pill line" style="color:#0c0c0d">${icon.pin({ size: 30 })} Grabo en toda España y Europa</span>
@@ -450,7 +450,7 @@ async function servicios() {
   <p class="eyebrow">Resultados</p>
   <h2 class="h m">Lo que consigue</h2>
   <div class="nums" style="margin-top:30px">
-    ${[stat('+10 M'), stat('946 mil'), { value: '+20.000', label: 'seguidores generados' }].map((x) => `<div class="num" style="padding:18px 0"><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`).join('')}
+    ${[stat('+20 M'), stat('1,1 M'), { value: '+20.000', label: 'seguidores generados' }].map((x) => `<div class="num" style="padding:18px 0"><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`).join('')}
   </div>
   <p class="stat-t" style="margin-top:26px;text-align:center">Vídeos virales de mis clientes</p>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:660px;margin:16px auto 0">${(await Promise.all(RESULTS.slice(0, 6).map((r) => reel(r, { small: true, caption: false })))).join('')}</div>
@@ -467,8 +467,8 @@ async function servicios() {
   <h2 class="h m">Anuncios que traen clientes</h2>
   ${items(SERVICIOS.ads, check)}
   <div class="card dark" style="margin-top:44px;display:flex;align-items:center;gap:32px;background:#1a1a1c">
-    <b style="font-size:84px;font-weight:800;letter-spacing:-.045em;line-height:1">+2.500</b>
-    <span style="font-size:30px;line-height:1.35;color:rgba(245,245,243,.7)">leads con Meta Ads en 2 meses para VDN Performance</span>
+    <b style="font-size:84px;font-weight:800;letter-spacing:-.045em;line-height:1">+5.000</b>
+    <span style="font-size:30px;line-height:1.35;color:rgba(245,245,243,.7)">leads con Meta Ads en 3 meses para VDN Performance</span>
   </div>
 </div>${foot()}`, 'dark')],
     ['06-otros-servicios', doc(`${top('Servicios')}

@@ -115,9 +115,6 @@
   .cases { grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
 }
 
-/* Con quién trabajo: bajo los casos, con el mismo aire que el resto */
-.audience { max-width: 640px; margin: clamp(48px, 7vw, 80px) auto 0; text-align: center; }
-.audience .lead { margin-top: 16px; }
 
 /* Resultados: misma tarjeta que el hero, con el cliente debajo */
 .results { --card: 58%; }
