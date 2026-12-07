@@ -301,7 +301,8 @@ async function clientes() {
   // demás y tres más de VDN, de más a menos visitas.
   const vdnBest = [...RESULTS.filter((r) => r.who === 'VDN Performance'), ...VDN_EXTRA]
     .sort((a, b) => parseFloat(b.views.replace(',', '.')) - parseFloat(a.views.replace(',', '.')));
-  const more = [...RESULTS.slice(9), ...VDN_MORE].sort((a, b) => parseFloat(b.views.replace(',', '.')) - parseFloat(a.views.replace(',', '.')));
+  // Solo caben 6 (dos filas, con el pie): las siguientes de más visitas.
+  const more = [...RESULTS.slice(9), ...VDN_MORE].sort((a, b) => parseFloat(b.views.replace(',', '.')) - parseFloat(a.views.replace(',', '.'))).slice(0, 6);
   const vdnLogo = await cropped(VDN.logo);
   const exAvatar = await cropped(EXONERIS.avatar.src, EXONERIS.avatar.crop);
   const exProfile = await cropped(EXONERIS.profile.src, EXONERIS.profile.crop);
