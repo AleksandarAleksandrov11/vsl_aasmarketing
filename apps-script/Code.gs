@@ -6,13 +6,17 @@
  *
  * Columnas, en este orden y nada más:
  * Fecha | Nombre | WhatsApp | Necesita | Negocio | Perfil | Enlace al perfil |
- * utm_source | utm_medium | utm_campaign | Página
+ * utm_source | utm_medium | utm_campaign | Página | Inversión al mes
+ *
+ * "Inversión al mes" (columna L) se añadió en diciembre de 2026, al final para
+ * no mover las columnas que ya había. Si el Sheet ya tiene datos, el script
+ * escribe solo esa cabecera en L1 la primera vez que llega una solicitud.
  *
  * En el Sheet nunca se guardan fbclid, fbc, fbp, event_id ni ningún ID de Meta.
  * Pasos de instalación: apps-script/README.md
  */
 
-var HEADERS = ['Fecha', 'Nombre', 'WhatsApp', 'Necesita', 'Negocio', 'Perfil', 'Enlace al perfil', 'utm_source', 'utm_medium', 'utm_campaign', 'Página'];
+var HEADERS = ['Fecha', 'Nombre', 'WhatsApp', 'Necesita', 'Negocio', 'Perfil', 'Enlace al perfil', 'utm_source', 'utm_medium', 'utm_campaign', 'Página', 'Inversión al mes'];
 var EMAIL_TO = 'aaswebmarketing@gmail.com';
 var SHEET_NAME = ''; // vacío = la primera pestaña del Sheet
 var DEDUPE_DAYS = 8; // el navegador del visitante reintenta un envío hasta 7 días
@@ -55,7 +59,8 @@ function doPost(e) {
       text_(lead.utm_source),
       text_(lead.utm_medium),
       text_(lead.utm_campaign),
-      text_(lead.pagina)
+      text_(lead.pagina),
+      text_(lead.inversion)
     ]);
     if (key) props.setProperty(key, String(new Date().getTime()));
     forgetOld_(props);
@@ -98,6 +103,7 @@ function probar() {
       whatsapp: '+34600000000',
       necesita: 'Las dos (redes y Meta Ads)',
       negocio: 'Salud y bienestar',
+      inversion: 'Entre 300 y 600 €',
       perfil: '@prueba',
       perfil_url: 'https://www.instagram.com/prueba/',
       utm_source: 'prueba',
@@ -120,6 +126,14 @@ function ensureHeaders_(sheet) {
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sheet.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
+    return;
+  }
+  // Sheet con datos de antes: solo se escriben las cabeceras que falten al
+  // final de la fila 1 (nunca se mueve ni se sobrescribe ninguna columna).
+  var have = sheet.getLastColumn();
+  if (have < HEADERS.length) {
+    var missing = HEADERS.slice(have);
+    sheet.getRange(1, have + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
   }
 }
 
@@ -138,6 +152,7 @@ function sendMail_(lead) {
     ['WhatsApp', wa ? '<a href="' + wa + '">' + esc_(lead.whatsapp) + '</a> (pulsa para escribirle)' : esc_(lead.whatsapp)],
     ['Necesita', esc_(lead.necesita)],
     ['A qué se dedica', esc_(lead.negocio)],
+    ['Inversión al mes', esc_(lead.inversion)],
     ['Perfil', lead.perfil_url ? '<a href="' + esc_(lead.perfil_url) + '">' + esc_(lead.perfil) + '</a>' : esc_(lead.perfil)],
     ['utm_source', esc_(lead.utm_source)],
     ['utm_medium', esc_(lead.utm_medium)],
@@ -152,6 +167,7 @@ function sendMail_(lead) {
     'WhatsApp: ' + (lead.whatsapp || '') + (wa ? ' · ' + wa : ''),
     'Necesita: ' + (lead.necesita || ''),
     'A qué se dedica: ' + (lead.negocio || ''),
+    'Inversión al mes: ' + (lead.inversion || ''),
     'Perfil: ' + (lead.perfil || '') + (lead.perfil_url ? ' · ' + lead.perfil_url : ''),
     'utm_source: ' + (lead.utm_source || ''),
     'utm_medium: ' + (lead.utm_medium || ''),

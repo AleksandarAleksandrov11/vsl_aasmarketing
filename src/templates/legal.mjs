@@ -52,18 +52,18 @@ ${h2('Responsable del tratamiento')}
 ${TITULAR}
 
 ${h2('Datos que se recogen')}
-<!-- [REVISAR] Párrafo modificado: datos del formulario de esta landing. -->
-<p>A través del formulario de esta página se recogen tu nombre, tu número de WhatsApp, el servicio que te interesa, el sector de tu negocio y el perfil de redes sociales o la web del negocio que indiques. Con la solicitud se guardan también la fecha, la página desde la que la envías y, si llegas desde un anuncio, los parámetros de la campaña (utm). No se recogen datos especialmente protegidos.</p>
-<!-- [REVISAR] Párrafo nuevo: si dar los datos es obligatorio (art. 13.2.e RGPD). -->
-<p>Los cinco datos del formulario son necesarios para preparar y enviarte la estrategia. No estás obligado a darlos, pero sin ellos no se puede atender tu solicitud.</p>
+<!-- [REVISAR] Párrafo modificado (diciembre de 2026): se añade la inversión mensual orientativa. -->
+<p>A través del formulario de esta página se recogen tu nombre, tu número de WhatsApp, el servicio que te interesa, el sector de tu negocio, tu inversión mensual orientativa en redes y anuncios y el perfil de redes sociales o la web del negocio que indiques. Con la solicitud se guardan también la fecha, la página desde la que la envías y, si llegas desde un anuncio, los parámetros de la campaña (utm). No se recogen datos especialmente protegidos.</p>
+<!-- [REVISAR] Párrafo modificado (diciembre de 2026): si dar los datos es obligatorio (art. 13.2.e RGPD); ahora son seis. -->
+<p>Los seis datos del formulario son necesarios para preparar y enviarte el plan. No estás obligado a darlos, pero sin ellos no se puede atender tu solicitud.</p>
 ${meta ? `<!-- [REVISAR] Párrafo nuevo: datos técnicos para medir los anuncios. -->
 <p>Para medir los anuncios se tratan además datos técnicos de la visita: la dirección IP, el navegador y el dispositivo, la página visitada y los identificadores de Meta del clic en el anuncio y del navegador (fbc y fbp), como se explica en el punto 6.</p>` : ''}
 ${ctx.analytics ? `<!-- [REVISAR] Párrafo nuevo: analítica de Vercel con consentimiento. Datos según la documentación de Vercel (Web Analytics, junio de 2026; Speed Insights, marzo de 2026). -->
 <p>Si aceptas la analítica, Vercel Web Analytics y Speed Insights registran, para estadísticas agregadas, la fecha y la hora, la página visitada con sus parámetros de campaña (utm), la página de procedencia, tu ubicación aproximada (país, región y ciudad), el tipo de dispositivo, el sistema operativo y el navegador con sus versiones, la velocidad de la conexión y las métricas de velocidad de carga. No usan cookies ni guardan nada en tu navegador: para distinguir las visitas, Vercel calcula un código a partir de la petición que se descarta a las 24 horas. Antes de enviar la dirección de la página se quitan los identificadores de clic de los anuncios.</p>` : ''}
 
 ${h2('Finalidad')}
-<!-- [REVISAR] Párrafo modificado: finalidad de la oferta de estrategia gratis. -->
-<p>Los datos del formulario se usan para analizar el perfil público que indiques y enviarte por WhatsApp la estrategia gratuita que pides, con el precio de los servicios por si quieres que la ejecute AAS Marketing. Los parámetros de campaña sirven para saber qué anuncio trajo la solicitud. No se envían comunicaciones comerciales sin tu consentimiento expreso.</p>
+<!-- [REVISAR] Párrafo modificado (diciembre de 2026): finalidad de la oferta "un plan para tu negocio". -->
+<p>Los datos del formulario se usan para analizar el perfil público que indiques y enviarte por WhatsApp el plan para tu negocio que pides, con el precio de los servicios por si quieres que lo ejecute AAS Marketing. La inversión mensual orientativa sirve para que el plan encaje con tu negocio. Los parámetros de campaña sirven para saber qué anuncio trajo la solicitud. No se envían comunicaciones comerciales sin tu consentimiento expreso.</p>
 ${meta ? `<!-- [REVISAR] Párrafo nuevo: medición de anuncios. -->
 <p>Los datos técnicos de la visita y, si envías el formulario, tu teléfono, tu nombre y tu país convertidos en un código (punto 6) se usan para medir la eficacia de los anuncios en Meta (Facebook e Instagram).</p>` : ''}
 ${ctx.analytics ? `<!-- [REVISAR] Párrafo nuevo: finalidad de la analítica. -->
@@ -71,7 +71,7 @@ ${ctx.analytics ? `<!-- [REVISAR] Párrafo nuevo: finalidad de la analítica. --
 
 ${h2('Legitimación')}
 <!-- [REVISAR] Párrafo modificado: ya no hay casilla; la base es la solicitud del interesado. -->
-<p>La base jurídica para atender tu solicitud y enviarte la estrategia y el precio es la aplicación de medidas precontractuales a petición del interesado (art. 6.1.b RGPD). Por eso el formulario no tiene casilla de aceptación: al enviarlo se te informa de esta política.</p>
+<p>La base jurídica para atender tu solicitud y enviarte el plan y el precio es la aplicación de medidas precontractuales a petición del interesado (art. 6.1.b RGPD). Por eso el formulario no tiene casilla de aceptación: al enviarlo se te informa de esta política.</p>
 ${server ? `<!-- [REVISAR] Párrafo nuevo: medición por servidor sin consentimiento (CAPI_WITHOUT_CONSENT=true). Confirmar con un asesor: la AEPD suele exigir consentimiento para la medición publicitaria. Con CAPI_WITHOUT_CONSENT=false en Vercel y un nuevo despliegue, este párrafo cambia solo. -->
 <p>La medición de los anuncios desde el servidor (API de conversiones de Meta) se basa en el interés legítimo del responsable en conocer la eficacia de su publicidad (art. 6.1.f RGPD) y se hace aunque no aceptes las cookies. Puedes oponerte en cualquier momento en «Configurar cookies», al pie de la página: desactiva «Medición desde el servidor» y pulsa «Guardar selección», o pulsa «Rechazar todo». Desde ese momento el servidor deja de enviar a Meta los datos de ese navegador.</p>` : meta ? `<!-- [REVISAR] Párrafo nuevo: con CAPI_WITHOUT_CONSENT=false la medición desde el servidor solo se hace con consentimiento. -->
 <p>La medición de los anuncios desde el servidor (API de conversiones de Meta) solo se hace si aceptas las cookies de marketing y se basa en tu consentimiento (art. 6.1.a RGPD).</p>` : ''}
@@ -85,7 +85,7 @@ ${h2('Destinatarios y encargados del tratamiento')}
 <p>Fuera de lo que se indica aquí, no se comunican tus datos a terceros salvo obligación legal. Para prestar el servicio se usan estos proveedores, que actúan como encargados del tratamiento con su contrato de tratamiento de datos (art. 28 RGPD), salvo ${meta ? 'Meta y WhatsApp, cuyo papel se explica en su apartado' : 'WhatsApp, cuyo papel se explica en su apartado'}:</p>
 <ul>
 <li><strong>Vercel Inc.:</strong> alojamiento de la web y de las funciones que reciben el formulario${meta ? ' y los eventos de medición' : ''}.${ctx.analytics ? ' Si la aceptas, también la analítica de visitas y velocidad (Vercel Web Analytics y Speed Insights).' : ''}</li>
-<!-- [REVISAR] Con una cuenta gratuita de Gmail no hay contrato de encargado del tratamiento: el anexo de tratamiento de datos es de Google Workspace. Recomendado: Google Workspace con su anexo, o confirmarlo con el asesor. -->
+<!-- [REVISAR] Con una cuenta personal de Gmail (sin Google Workspace) no hay contrato de encargado del tratamiento: el anexo de tratamiento de datos es de Google Workspace. Recomendado: Google Workspace con su anexo, o confirmarlo con el asesor. -->
 <li><strong>Google Ireland Limited:</strong> Google Sheets y Apps Script para guardar la solicitud, y Gmail para avisar al responsable por correo.</li>${meta ? `
 <!-- [REVISAR] Párrafo nuevo: corresponsabilidad con Meta (art. 26 RGPD y condiciones de las herramientas para empresas de Meta). -->
 <li><strong>Meta Platforms Ireland Ltd.:</strong> medición de los anuncios con el píxel y la API de conversiones. En la recogida y el envío de esos datos, Meta y el responsable son corresponsables del tratamiento (art. 26 RGPD): el responsable te informa y atiende tus derechos, que también puedes ejercer ante Meta. Después, Meta los trata como responsable según su <a href="https://www.facebook.com/privacy/policy/" rel="noopener">política de privacidad</a>.</li>` : ''}

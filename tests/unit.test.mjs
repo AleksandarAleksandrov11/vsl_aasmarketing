@@ -63,13 +63,16 @@ test('perfil: Instagram, TikTok, web y texto', () => {
 
 test('fila del Sheet: columnas y sin IDs de Meta', () => {
   const { lead } = buildLead({
-    nombre: '  PRUEBA ', servicio: 'ambas', sector: 'otro', sector_otro: 'Escuela de música',
+    nombre: '  PRUEBA ', servicio: 'ambas', sector: 'otro', sector_otro: 'Escuela de música', presupuesto: '600a1500',
     perfil: 'instagram.com/prueba', prefijo: 'ES', telefono: '600 000 000',
     utm_source: 'facebook', utm_medium: 'paid', utm_campaign: 'cerrar',
     page_url: 'https://vsl.aasmarketing.com/?fbclid=ABC&utm_source=facebook',
     fbclid: 'ABC', fbc: 'fb.1.1700000000000.ABC', fbp: 'fb.1.1700000000000.123', event_id: 'abc-123-def',
   });
-  assert.deepEqual(Object.keys(lead), ['fecha', 'nombre', 'whatsapp', 'necesita', 'negocio', 'perfil', 'perfil_url', 'utm_source', 'utm_medium', 'utm_campaign', 'pagina']);
+  assert.deepEqual(Object.keys(lead), ['fecha', 'nombre', 'whatsapp', 'necesita', 'negocio', 'perfil', 'perfil_url', 'utm_source', 'utm_medium', 'utm_campaign', 'pagina', 'inversion']);
+  assert.equal(lead.inversion, 'Entre 600 y 1.500 €');
+  // Un valor que no es de la lista no se guarda.
+  assert.equal(buildLead({ presupuesto: '<script>' }).lead.inversion, '');
   assert.equal(lead.nombre, 'PRUEBA');
   assert.equal(lead.whatsapp, '+34600000000');
   assert.equal(lead.necesita, 'Las dos (redes y Meta Ads)');

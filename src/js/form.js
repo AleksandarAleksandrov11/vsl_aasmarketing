@@ -1,4 +1,4 @@
-// Formulario de 5 preguntas, una por pantalla.
+// Formulario de 6 preguntas, una por pantalla.
 // "Guarda primero, avisa después": el envío se guarda en localStorage y se manda
 // en segundo plano (keepalive: sigue aunque se abra WhatsApp). Sin esperar a la
 // respuesta se muestra la pantalla de éxito y WhatsApp se abre al momento. Si
@@ -6,7 +6,7 @@
 // Sheet, la base de datos y Meta descartan los repetidos).
 
 import { $, $$, uuid, sleep, session, local, withoutClickIds, pageOnly } from './util.js';
-import { servicioLabel, negocioLabel, clean } from '../../shared/options.js';
+import { servicioLabel, negocioLabel, presupuestoLabel, clean } from '../../shared/options.js';
 import { normalizePhone, detectCountry, PHONE_ERRORS, OTHER, COUNTRIES } from '../../shared/phone.js';
 import { normalizeProfile } from '../../shared/profile.js';
 import { getAttribution } from './attribution.js';
@@ -18,7 +18,7 @@ const WA_NUMBER = '34695850590';
 const DRAFT = 'aas_form'; // sessionStorage: respuestas en curso
 const DONE = 'aas_done'; // sessionStorage: pantalla de éxito al volver de WhatsApp
 const PENDING = 'aas_pending'; // localStorage: envíos sin confirmar por el servidor
-const TOTAL = 5;
+const TOTAL = 6;
 const MIN_MS = 3000; // antispam: tiempo mínimo entre abrir el formulario y enviarlo
 // Lo justo para que se pinte la pantalla de éxito y salgan las peticiones del
 // píxel antes de abrir WhatsApp.
@@ -31,12 +31,13 @@ const ERR = {
   nombre: 'Escribe tu nombre.',
 };
 
-export function waLink({ nombre, necesita, negocio, perfil }) {
+export function waLink({ nombre, necesita, negocio, inversion, perfil }) {
   const text = [
-    'Hola Aleks, acabo de pedir mi estrategia gratis desde la web.',
+    'Hola Aleks, te escribo desde la web.',
     `Nombre: ${nombre}`,
     `Necesito: ${necesita}`,
     `Negocio: ${negocio}`,
+    `Inversión al mes: ${inversion}`,
     `Perfil: ${perfil}`,
   ].join('\n');
   return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -146,7 +147,7 @@ export function initForm() {
   function saveDraft() {
     session.set(DRAFT, {
       step, t0,
-      servicio: val('servicio'), sector: val('sector'), sector_otro: val('sector_otro'),
+      servicio: val('servicio'), sector: val('sector'), sector_otro: val('sector_otro'), presupuesto: val('presupuesto'),
       perfil: val('perfil'), nombre: val('nombre'), prefijo: val('prefijo'), telefono: val('telefono'),
     });
   }
@@ -167,12 +168,13 @@ export function initForm() {
       if (show) setError(el.sector_otro, ok ? '' : ERR.otro);
       return ok;
     }
-    if (n === 3) {
+    if (n === 3) return !!val('presupuesto');
+    if (n === 4) {
       const ok = normalizeProfile(val('perfil')).ok;
       if (show) setError(el.perfil, ok ? '' : ERR.perfil);
       return ok;
     }
-    if (n === 4) {
+    if (n === 5) {
       const ok = clean(val('nombre')).length >= 2;
       if (show) setError(el.nombre, ok ? '' : ERR.nombre);
       return ok;
@@ -186,7 +188,7 @@ export function initForm() {
     const s = current();
     let target;
     if (step === 2 && val('sector') === 'otro') target = el.sector_otro;
-    else if (step === 5) target = el.telefono;
+    else if (step === TOTAL) target = el.telefono;
     else target = $('input:checked', s) || $('input', s);
     target?.focus({ preventScroll: true });
     // Que la tarjeta quede a la vista bajo el header fijo.
@@ -218,7 +220,7 @@ export function initForm() {
   function next() {
     clearTimeout(advanceTimer);
     if (!validate(step)) {
-      if (step === 1 || (step === 2 && !val('sector'))) {
+      if (step === 1 || step === 3 || (step === 2 && !val('sector'))) {
         live.textContent = ERR.choose;
         return;
       }
@@ -253,10 +255,16 @@ export function initForm() {
     else next();
   });
 
+  // Tocar otra vez la opción que ya estaba marcada (al volver atrás) también
+  // avanza: sin cambio el navegador no lanza "change".
+  let changes = 0;
+  const autoAdvance = (t) => t.name === 'servicio' || t.name === 'presupuesto' || (t.name === 'sector' && t.value !== 'otro');
+
   form.addEventListener('change', (e) => {
     const t = e.target;
+    changes++;
     markStart();
-    if (t.name === 'servicio') {
+    if (t.name === 'servicio' || t.name === 'presupuesto') {
       saveDraft();
       if (!arrowKey) advanceTimer = setTimeout(next, 220);
     } else if (t.name === 'sector') {
@@ -270,7 +278,7 @@ export function initForm() {
       }
     } else if (t.name === 'prefijo') {
       updatePrefix();
-      if (touched.has('telefono')) validate(5);
+      if (touched.has('telefono')) validate(TOTAL);
       saveDraft();
     }
   });
@@ -292,6 +300,16 @@ export function initForm() {
   });
 
   form.addEventListener('click', (e) => {
+    const opt = e.target.closest('input[type="radio"]');
+    if (opt && !arrowKey && autoAdvance(opt)) {
+      const before = changes;
+      setTimeout(() => {
+        if (changes === before && opt.checked && opt.closest('.lf-step') === current()) {
+          clearTimeout(advanceTimer);
+          advanceTimer = setTimeout(next, 220);
+        }
+      }, 0);
+    }
     if (e.target.closest('[data-next]')) {
       const input = $('.lf-input', current());
       if (input) touched.add(input.name);
@@ -335,6 +353,7 @@ export function initForm() {
       nombre: clean(val('nombre'), 60),
       necesita: servicioLabel(val('servicio')),
       negocio: negocioLabel(val('sector'), val('sector_otro')),
+      inversion: presupuestoLabel(val('presupuesto')),
       perfil: profile.display,
     };
     const payload = {
@@ -342,6 +361,7 @@ export function initForm() {
       servicio: val('servicio'),
       sector: val('sector'),
       sector_otro: val('sector') === 'otro' ? clean(val('sector_otro'), 80) : '',
+      presupuesto: val('presupuesto'),
       perfil: val('perfil').trim(),
       nombre: answers.nombre,
       prefijo: val('prefijo'),
@@ -364,6 +384,8 @@ export function initForm() {
     };
 
     // 1. Lead en el navegador (solo con consentimiento), mismo event_id que el servidor.
+    // content_name es el nombre interno del evento en Meta: no se ve y no cambia con la
+    // oferta, para no romper conversiones ni públicos que dependan de él.
     pixelTrack('Lead', { content_name: 'Estrategia gratis' }, payload.event_id);
     // 2. Guardar primero: si la red falla o se cierra la página, se reenvía después.
     // Sin consentimiento de marketing, la copia del navegador va sin datos de campaña.
@@ -449,7 +471,7 @@ export function initForm() {
   } else {
     const d = session.get(DRAFT) || {};
     for (const name of ['sector_otro', 'perfil', 'nombre', 'telefono']) if (d[name]) el[name].value = d[name];
-    for (const name of ['servicio', 'sector']) {
+    for (const name of ['servicio', 'sector', 'presupuesto']) {
       const input = d[name] && $(`input[name="${name}"][value="${d[name]}"]`, form);
       if (input) input.checked = true;
     }

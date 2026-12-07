@@ -15,17 +15,20 @@ export const SITE = {
   updated: 'octubre de 2026',
 };
 
-export const CTA = 'Quiero mi estrategia gratis';
+export const CTA = 'Quiero mi plan';
 export const RATING = '5,0 en Google';
-export const HEADER_CTA = 'Estrategia gratis';
+export const HEADER_CTA = 'Pedir mi plan';
+
+// La oferta: "un plan para tu negocio" (sin hablar de precio en titulares, botones ni metaetiquetas).
+export const OFFER = 'Cuéntame tu negocio y te preparo un plan para tus redes: qué cambiar en tu perfil, qué vídeos grabar y cómo usar los anuncios. Te lo mando por WhatsApp en menos de 24 horas, sin llamadas.';
 
 export const META = {
-  title: 'Estrategia gratis para tus redes en 24 h · AAS Marketing',
+  title: 'Un plan para que tus redes te traigan clientes · AAS',
   description:
-    'Analizo tu perfil y en menos de 24 horas te mando gratis la estrategia que seguiría, con los cambios concretos para conseguir más clientes. Sin llamadas y sin compromiso.',
-  ogTitle: 'Tu estrategia gratis de redes sociales y Meta Ads en menos de 24 horas',
+    'Cuéntame tu negocio y te preparo un plan para tus redes: qué cambiar en tu perfil, qué vídeos grabar y cómo usar los anuncios. Por WhatsApp en menos de 24 horas.',
+  ogTitle: 'Un plan para que tus redes te traigan clientes',
   ogDescription:
-    'Analizo tu perfil y te mando gratis por WhatsApp la estrategia que seguiría para conseguir más clientes. Sin llamadas y sin compromiso.',
+    'Para negocios que ya tienen clientes y quieren que las redes les traigan más. Te preparo un plan y te lo mando por WhatsApp en menos de 24 horas.',
 };
 
 // Todas las capturas de reels se recortan a 4:5 con el mismo encuadre (`crop`,
@@ -70,8 +73,8 @@ export const RESULTS = [
 export const HERO = {
   // Una línea por elemento: el titular corta siempre igual (sin saltos al cargar la fuente).
   title: ['Más clientes', 'desde tus', 'redes sociales'],
-  sub: 'Grabo, edito y publico tus vídeos y lanzo tus anuncios en Meta.',
-  note: 'Gratis, sin compromiso y en menos de 24 horas.',
+  sub: 'Para negocios que ya tienen clientes y quieren que las redes les traigan más.',
+  note: 'Te lo mando por WhatsApp en menos de 24 horas. Sin llamadas.',
   trust: [RATING, '+25 cuentas', '+10 M de visitas'], // la primera lleva la estrella
   // Los tres reels con más visitas: el del centro, el de más.
   cards: ['406 mil', '946 mil', '306,9 mil'].map((v) => RESULTS.find((r) => r.views === v)),
@@ -85,7 +88,7 @@ export const STATS = [
   { value: '+25', label: 'cuentas gestionadas' },
   { value: '+2,5 M', label: 'visitas en menos de 2 meses' },
   { value: '+300', label: 'vídeos editados' },
-  { value: '24 h', label: 'para mandarte tu estrategia' },
+  { value: '24 h', label: 'para mandarte tu plan' },
   { value: '2.550', label: 'seguidores nuevos con un solo vídeo' },
   { value: '+5.000', label: 'seguidores para un solo cliente' },
   { value: '5,0', label: 'en Google', star: true },
@@ -240,28 +243,42 @@ export const ABOUT = {
 };
 
 export const FORM = {
-  title: 'Te mando tu estrategia gratis',
-  sub: 'En menos de 24 horas. Plazas limitadas. Sin llamadas y sin compromiso.',
-  intro: 'Analizo tu perfil y te mando la estrategia que seguiría, con los cambios concretos para conseguir más clientes.',
-  done: 'Analizo tu perfil y te mando la estrategia por WhatsApp en menos de 24 horas.',
+  title: 'Cuéntame tu negocio',
+  sub: 'Te mando un plan por WhatsApp en menos de 24 horas. Sin llamadas y sin compromiso.',
+  intro: OFFER,
+  done: 'Analizo tu perfil y te mando tu plan por WhatsApp en menos de 24 horas.',
+};
+
+// Así de fácil: cómo se pide el plan y qué pasa después.
+export const STEPS = [
+  'Me cuentas tu negocio en 30 segundos.',
+  'Analizo tu perfil y te preparo un plan para tus redes.',
+  'Te lo mando por WhatsApp en menos de 24 horas, con un precio cerrado por si quieres que lo haga yo.',
+  'Si te encaja, me encargo de todo: grabo en tu negocio, edito, publico y llevo los anuncios. Cada mes te enseño los números.',
+];
+
+export const AUDIENCE = {
+  title: 'Con quién trabajo',
+  text: 'Trabajo sobre todo con negocios que ya tienen clientes y venden servicios de valor: clínicas, centros de estética, inmobiliarias, despachos, talleres y negocios locales. Negocios donde un cliente nuevo al mes ya paga lo que inviertes en redes.',
 };
 
 // `review` marca respuestas redactadas o adaptadas que Aleks debe confirmar.
 export const FAQS = [
-  { q: '¿De verdad es gratis?', a: 'Sí. Analizo tu perfil y te mando la estrategia sin coste y sin compromiso. Si te sirve y la aplicas tú, perfecto.' },
-  { q: '¿Qué recibo exactamente?', a: 'Un análisis de tu perfil y la estrategia que seguiría: qué cambiar en tu perfil, qué vídeos hacer y cómo convertir seguidores en clientes.', review: 'REVISAR: confírmame este contenido' },
-  { q: '¿Tengo que hacer una llamada?', a: 'No. Me dejas tus datos, analizo tu perfil y te mando la estrategia por WhatsApp. Si tienes dudas, me escribes.' },
+  { q: '¿Tiene algún coste?', a: 'El plan no tiene coste ni compromiso. Si quieres que lo ejecute yo, junto con el plan te paso un precio cerrado, sin sorpresas.' },
+  { q: '¿Qué recibo exactamente?', a: 'Un análisis de tu perfil y el plan que seguiría con tu negocio: qué cambiar en tu perfil, qué vídeos grabar y cómo usar los anuncios para conseguir clientes.' },
+  { q: '¿Por qué me preguntas cuánto quieres invertir?', a: 'Para prepararte un plan que encaje con tu negocio. No es lo mismo empezar con vídeos orgánicos que con anuncios todos los meses.' },
+  { q: '¿Tengo que hacer una llamada?', a: 'No. Me dejas tus datos, analizo tu perfil y te mando el plan por WhatsApp. Si tienes dudas, me escribes.' },
   { q: '¿Tengo que grabar yo los vídeos?', a: 'No. Voy yo a tu negocio a grabar, estés en cualquier parte de España o de Europa, y me encargo de la edición y la publicación. Si prefieres grabar tú, te paso los guiones y te guío para que salga bien a la primera.' },
-  { q: '¿Vienes a mi ciudad?', a: 'Sí. Me desplazo por toda España y Europa. Lo vemos cuando te mande la estrategia.', review: 'REVISAR: adaptada a la oferta nueva (antes terminaba en otro paso que ya no existe)' },
-  { q: '¿Cuánto cuesta?', a: 'Depende de lo que necesites. Junto con la estrategia te mando un precio cerrado, sin sorpresas.' },
-  { q: '¿Hay plazas?', a: 'Trabajo con un número limitado de cuentas a la vez para que cada una tenga resultados. Si ahora no hay hueco, te lo digo al mandarte la estrategia.' },
+  { q: '¿Vienes a mi ciudad?', a: 'Sí. Me desplazo por toda España y Europa. Lo vemos cuando te mande el plan.', review: 'REVISAR: adaptada a la oferta nueva (antes terminaba en otro paso que ya no existe)' },
+  { q: '¿Cuánto cuesta?', a: 'Depende de lo que necesites. Junto con el plan te mando un precio cerrado, sin sorpresas.' },
+  { q: '¿Hay plazas?', a: 'Trabajo con un número limitado de cuentas a la vez para que cada una tenga resultados. Si ahora no hay hueco, te lo digo al mandarte el plan.' },
   { q: '¿Cuándo se notan los resultados con Meta Ads?', a: 'Depende del sector y del presupuesto, pero una campaña bien montada suele traer contactos desde la primera semana. Con VDN Performance superamos los 2.500 leads en 2 meses.' },
-  { q: '¿Qué necesito para empezar?', a: 'Con saber a qué te dedicas y tener tu Instagram, tu TikTok o tu web es suficiente. Con eso preparo tu estrategia. Del resto te guío yo paso a paso.', review: 'REVISAR: adaptada de la respuesta de la web a la oferta nueva' },
+  { q: '¿Qué necesito para empezar?', a: 'Con saber a qué te dedicas y tener tu Instagram, tu TikTok o tu web es suficiente. Con eso preparo tu plan. Del resto te guío yo paso a paso.', review: 'REVISAR: adaptada de la respuesta de la web a la oferta nueva' },
 ];
 
 export const CLOSING = {
   title: 'Tus redes pueden traerte clientes',
-  sub: 'Estrategia gratis. Precio cerrado si quieres que la ejecute yo.',
+  sub: 'Te preparo un plan para tu negocio. Precio cerrado si quieres que lo haga yo.',
 };
 
 export const FOOTER = {

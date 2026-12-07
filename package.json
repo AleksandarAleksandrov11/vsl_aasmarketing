@@ -2,7 +2,7 @@
   "name": "vsl-aasmarketing",
   "version": "1.0.0",
   "private": true,
-  "description": "Landing de AAS Marketing para anuncios de Meta: estrategia gratis de redes sociales y Meta Ads.",
+  "description": "Landing de AAS Marketing para anuncios de Meta: un plan para tu negocio en redes sociales y Meta Ads.",
   "type": "module",
   "engines": {
     "node": "24.x"

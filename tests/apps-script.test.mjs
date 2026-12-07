@@ -11,9 +11,21 @@ async function load() {
   const props = new Map([['SHEET_SECRET', 'clave']]);
   const sheet = {
     getLastRow: () => rows.length,
+    getLastColumn: () => (rows[0] ? rows[0].length : 0),
     appendRow: (r) => rows.push(r),
     setFrozenRows: () => {},
-    getRange: () => ({ setFontWeight: () => {}, setNumberFormat: () => {} }),
+    // Solo se usa para escribir cabeceras en la fila 1 a partir de la columna `col`.
+    getRange: (row, col) => {
+      const range = {
+        setFontWeight: () => range,
+        setNumberFormat: () => range,
+        setValues: ([values]) => {
+          values.forEach((v, i) => { rows[row - 1][col - 1 + i] = v; });
+          return range;
+        },
+      };
+      return range;
+    },
   };
   const ctx = {
     console,
@@ -42,21 +54,21 @@ async function load() {
 const lead = {
   nombre: 'PRUEBA', whatsapp: '+34600000000', necesita: 'Meta Ads', negocio: '=HYPERLINK("x")',
   perfil: '@prueba', perfil_url: 'https://www.instagram.com/prueba/', utm_source: 'facebook',
-  utm_medium: 'paid', utm_campaign: 'cerrar', pagina: 'https://vsl.aasmarketing.com/',
+  utm_medium: 'paid', utm_campaign: 'cerrar', pagina: 'https://vsl.aasmarketing.com/', inversion: 'Entre 300 y 600 €',
 };
 
-test('Apps Script: clave, fila con las 11 columnas, sin fórmulas y sin duplicados', async () => {
+test('Apps Script: clave, fila con las 12 columnas, sin fórmulas y sin duplicados', async () => {
   const { rows, mails, post } = await load();
   assert.deepEqual(post({ secret: 'mala', lead }), { ok: false, error: 'secret' });
   assert.equal(rows.length, 0);
 
   assert.deepEqual(post({ secret: 'clave', dedupe: 'abc', lead }), { ok: true });
   assert.equal(rows.length, 2, 'cabeceras + fila');
-  assert.deepEqual([...rows[0]], ['Fecha', 'Nombre', 'WhatsApp', 'Necesita', 'Negocio', 'Perfil', 'Enlace al perfil', 'utm_source', 'utm_medium', 'utm_campaign', 'Página']);
+  assert.deepEqual([...rows[0]], ['Fecha', 'Nombre', 'WhatsApp', 'Necesita', 'Negocio', 'Perfil', 'Enlace al perfil', 'utm_source', 'utm_medium', 'utm_campaign', 'Página', 'Inversión al mes']);
   const row = [...rows[1]];
   assert.equal(Object.prototype.toString.call(row[0]), '[object Date]');
   // El apóstrofo inicial fuerza texto (evita fórmulas); Google Sheets no lo muestra en la celda.
-  assert.deepEqual(row.slice(1), ['PRUEBA', "'+34600000000", 'Meta Ads', "'=HYPERLINK(\"x\")", "'@prueba", 'https://www.instagram.com/prueba/', 'facebook', 'paid', 'cerrar', 'https://vsl.aasmarketing.com/']);
+  assert.deepEqual(row.slice(1), ['PRUEBA', "'+34600000000", 'Meta Ads', "'=HYPERLINK(\"x\")", "'@prueba", 'https://www.instagram.com/prueba/', 'facebook', 'paid', 'cerrar', 'https://vsl.aasmarketing.com/', 'Entre 300 y 600 €']);
 
   // Reintento del mismo envío: no duplica la fila ni el correo.
   assert.deepEqual(post({ secret: 'clave', dedupe: 'abc', lead }), { ok: true, duplicate: true });
@@ -94,4 +106,15 @@ test('Apps Script: JSON roto y comprobación por GET', async () => {
   const { ctx } = await load();
   assert.deepEqual(JSON.parse(ctx.doPost({ postData: { contents: '{roto' } }).text), { ok: false, error: 'json' });
   assert.deepEqual(JSON.parse(ctx.doGet().text), { ok: true, service: 'aas-leads' });
+});
+
+test('Apps Script: en un Sheet con datos de antes añade solo la cabecera de la inversión, sin mover nada', async () => {
+  const { rows, mails, post } = await load();
+  const old = ['Fecha', 'Nombre', 'WhatsApp', 'Necesita', 'Negocio', 'Perfil', 'Enlace al perfil', 'utm_source', 'utm_medium', 'utm_campaign', 'Página'];
+  rows.push([...old], ['ayer', 'Cliente', '+34611111111', 'Meta Ads', 'Salud', '@cliente', '', '', '', '', '']);
+  assert.equal(post({ secret: 'clave', dedupe: 'abc-viejo', lead }).ok, true);
+  assert.deepEqual([...rows[0]], [...old, 'Inversión al mes']);
+  assert.deepEqual([...rows[1]], ['ayer', 'Cliente', '+34611111111', 'Meta Ads', 'Salud', '@cliente', '', '', '', '', ''], 'la fila anterior no cambia');
+  assert.equal(rows[2][11], 'Entre 300 y 600 €');
+  assert.match(mails.at(-1).body, /Inversión al mes: Entre 300 y 600 €/);
 });

@@ -1,8 +1,8 @@
-# Landing de AAS Marketing · Tu estrategia gratis
+# Landing de AAS Marketing · Un plan para tu negocio
 
 Landing de venta para los anuncios de Meta (campaña "Cerrar") en
 **https://vsl.aasmarketing.com**. Un solo objetivo: que el visitante deje su
-perfil en un formulario de 5 preguntas para recibir **su estrategia gratis por
+perfil en un formulario de 6 preguntas para recibir **un plan para su negocio por
 WhatsApp en menos de 24 horas**. Cada solicitud se guarda en Google Sheets, llega
 por correo, abre WhatsApp con las respuestas y se mide con el píxel de Meta y la
 API de conversiones.
@@ -71,7 +71,7 @@ Abre http://localhost:3000. Para probar el formulario contra un Sheet, copia
   el contador igual en todas. Para añadir una, copia otra entrada y ajusta `crop`.
 - **Imagen para compartir (og.jpg):** `assets/img/og.jpg`. Se generó con
   `node scripts/og.mjs` con el mismo estilo de la web (la de aasmarketing.com
-  hablaba de webs y demo gratuita).
+  hablaba de webs y de una demo sin coste).
 
 ## Historias destacadas de Instagram
 
@@ -185,7 +185,7 @@ cifras, las flechas de cuentas y opiniones y el enlace a las reseñas de Google.
    "Probar eventos").
 6. **Vercel Analytics:** en el proyecto, pestaña **Analytics** > **Enable** y
    después Redeploy (sin esto, el script de Web Analytics da error 404). Speed
-   Insights gratis no hay que activarlo: los despliegues ya incluyen su ruta. En
+   Insights básico no hay que activarlo: los despliegues ya incluyen su ruta. En
    la pestaña Speed Insights no pulses Enable salvo que quieras Plus, que es de
    pago. La landing los trae conectados al aviso de cookies: solo se cargan si el
    visitante acepta la analítica (categoría propia en "Configurar") y dejan de
@@ -193,7 +193,7 @@ cifras, las flechas de cuentas y opiniones y el enlace a las reseñas de Google.
    `VERCEL_ANALYTICS=false`. Lo que da cada plan
    ([precios de Speed Insights](https://vercel.com/docs/speed-insights/limits-and-pricing)
    y [de Web Analytics](https://vercel.com/docs/analytics/limits-and-pricing)):
-   - **Speed Insights gratis:** solo la puntuación de experiencia real (RES), no
+   - **Speed Insights básico (sin coste):** solo la puntuación de experiencia real (RES), no
      el LCP, CLS e INP por separado (eso es Speed Insights Plus, solo en Pro: 10 $
      al mes por proyecto más 0,65 $ por cada 10.000 eventos, sin eventos
      incluidos). Admite 10.000 eventos en 30 días para todo el equipo; si se
@@ -337,7 +337,7 @@ la página publicada). Búscalos con `grep -rn "PENDIENTE\|REVISAR" src docs .en
   agenda de clientes."; se cambia en `HERO.title` de `src/data/content.mjs`.
 - Decidir si activas la base de datos propia (opcional).
 - Crear el proyecto de Vercel en un equipo con plan Pro (el plan Hobby no admite
-  webs comerciales) y activar Web Analytics en el panel (Speed Insights gratis no
+  webs comerciales) y activar Web Analytics en el panel (Speed Insights básico no
   necesita activarse).
 - Opcional: capturas más grandes de los dos reels de Exoneris (1080 px de ancho
   o más, a pantalla completa). Las actuales miden unos 400 px y en un iPhone se
@@ -357,7 +357,7 @@ la página publicada). Búscalos con `grep -rn "PENDIENTE\|REVISAR" src docs .en
 - Plazos de conservación propuestos (12 meses si no hay contrato): confírmalos y
   cúmplelos, borrando a mano las filas, los correos y las conversaciones de
   WhatsApp antiguas.
-- Google: con una cuenta gratuita de Gmail no hay contrato de encargado del
+- Google: con una cuenta personal de Gmail no hay contrato de encargado del
   tratamiento. Lo recomendable es Google Workspace con su anexo de tratamiento de datos.
 - Meta como corresponsable (art. 26 RGPD) y transferencias a Estados Unidos:
   comprueba en dataprivacyframework.gov que Vercel, Google y Meta siguen adheridas.

@@ -178,24 +178,28 @@ async function fillForm(page, { otro = true } = {}) {
   } else {
     await choose(page, page.locator('.lf-chip', { hasText: 'Motor y talleres' }));
   }
+  // Paso 3: inversión al mes (un toque y avanza sola).
   await page.locator('[data-step="3"]').waitFor({ state: 'visible' });
-  await settle(page);
-  await page.fill('#f-perfil', 'instagram.com/prueba');
-  await page.locator('[data-step="3"] [data-next]').click();
+  await choose(page, page.locator('[data-step="3"] .lf-opt', { hasText: 'Entre 600 y 1.500 €' }));
   await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
   await settle(page);
-  await page.fill('#f-nombre', 'PRUEBA');
+  await page.fill('#f-perfil', 'instagram.com/prueba');
   await page.locator('[data-step="4"] [data-next]').click();
   await page.locator('[data-step="5"]').waitFor({ state: 'visible' });
+  await settle(page);
+  await page.fill('#f-nombre', 'PRUEBA');
+  await page.locator('[data-step="5"] [data-next]').click();
+  await page.locator('[data-step="6"]').waitFor({ state: 'visible' });
   await settle(page);
   await page.fill('#f-tel', '600 000 000');
 }
 
 const expectedText = [
-  'Hola Aleks, acabo de pedir mi estrategia gratis desde la web.',
+  'Hola Aleks, te escribo desde la web.',
   'Nombre: PRUEBA',
   'Necesito: Las dos (redes y Meta Ads)',
   'Negocio: Escuela de música',
+  'Inversión al mes: Entre 600 y 1.500 €',
   'Perfil: @prueba',
 ].join('\n');
 
@@ -228,7 +232,7 @@ test('móvil (WebKit, Instagram): primer pantallazo, enlaces y CTA fijo', { skip
     const ctas = await page.$$eval('a.btn:not(.btn-s):not(.btn-wa)', (as) => as.map((a) => [a.getAttribute('href'), a.textContent.trim()]));
     for (const [href, text] of ctas) {
       assert.equal(href, '#formulario');
-      assert.equal(text, 'Quiero mi estrategia gratis');
+      assert.equal(text, 'Quiero mi plan');
     }
     // No hay vídeo de ventas ni autoplay.
     assert.equal(await page.locator('video').count(), 0);
@@ -264,7 +268,17 @@ test('móvil (WebKit): formulario completo con "Otro", éxito y WhatsApp bien co
     // Atrás conserva las respuestas.
     await page.click('[data-back]');
     assert.equal(await page.inputValue('#f-nombre'), 'PRUEBA');
+    // La inversión elegida se conserva al volver atrás.
+    await page.click('[data-back]');
+    await page.click('[data-back]');
+    assert.equal(await page.isChecked('input[name="presupuesto"][value="600a1500"]'), true);
+    assert.equal(await page.textContent('[data-count]'), '3');
+    // Tocar la misma opción otra vez avanza (no hace falta cambiar de respuesta).
+    await choose(page, page.locator('[data-step="3"] .lf-opt', { hasText: 'Entre 600 y 1.500 €' }));
+    await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
+    await settle(page);
     await page.locator('[data-step="4"] [data-next]').click();
+    await page.locator('[data-step="5"] [data-next]').click();
     assert.equal(await page.inputValue('#f-tel'), '600 000 000');
     if (SHOTS) await page.locator('[data-lead]').screenshot({ path: `${SHOTS}/390-formulario-paso5.png` });
     const waRequest = page.waitForRequest('https://wa.me/**', { timeout: 15000 });
@@ -286,6 +300,8 @@ test('móvil (WebKit): formulario completo con "Otro", éxito y WhatsApp bien co
     assert.equal(row.negocio, 'Escuela de música');
     assert.equal(row.perfil, '@prueba');
     assert.equal(row.perfil_url, 'https://www.instagram.com/prueba/');
+    assert.equal(row.inversion, 'Entre 600 y 1.500 €');
+    assert.equal(log.leads.at(-1).presupuesto, '600a1500');
     assert.ok(!/fbclid|fbp|fbc|event_id/.test(Object.keys(row).join()), 'IDs de Meta en el Sheet');
 
     // Eventos por servidor: PageView, ViewContent y Contact (el Lead va por /api/lead).
@@ -422,7 +438,15 @@ test('escritorio (Chromium 1440): formulario solo con teclado y sin errores', { 
     await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
+    // Paso 3 (inversión): con flechas se elige sin avanzar; Enter avanza.
     await page.locator('[data-step="3"]').waitFor({ state: 'visible' });
+    assert.equal(await page.textContent('[data-count]'), '3');
+    await page.keyboard.press('Enter'); // sin elegir: no avanza
+    assert.equal(await page.isVisible('[data-step="3"]'), true);
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.isVisible('[data-step="3"]'), true);
+    await page.keyboard.press('Enter');
+    await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
     assert.equal(await page.evaluate(() => document.activeElement.id), 'f-perfil');
     await page.keyboard.press('Enter'); // vacío: error
     assert.equal(await page.textContent('#e-perfil'), 'Escribe tu Instagram, tu TikTok o tu web.');
@@ -525,7 +549,7 @@ test('CLS con fuentes lentas y banner (Chromium a 390 px)', { skip, timeout: 600
 
 // ---------- Estructura de la página en móvil (rediseño): formulario arriba, página corta, hero sin hueco
 
-test('móvil: formulario antes de 2,5 pantallas, página de 10 pantallas como mucho y reels del hero a la vista', { skip, timeout: 60000 }, async () => {
+test('móvil: formulario antes de 2,5 pantallas, página de 11 pantallas como mucho y reels del hero a la vista', { skip, timeout: 60000 }, async () => {
   // 390x844 (iPhone con Safari) y 375x667 (iPhone SE), con el user agent de Instagram.
   for (const viewport of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
     const { browser, page, log } = await open(pw.webkit, { ...MOBILE, viewport });
@@ -550,7 +574,7 @@ test('móvil: formulario antes de 2,5 pantallas, página de 10 pantallas como mu
       const where = `${viewport.width}x${H}`;
       if (H === 844) {
         assert.ok(m.form < 2.5 * H, `${where}: el formulario empieza en ${m.form} (más de 2,5 pantallas)`);
-        assert.ok(m.height <= 10 * H, `${where}: la página mide ${(m.height / H).toFixed(2)} pantallas`);
+        assert.ok(m.height <= 11 * H, `${where}: la página mide ${(m.height / H).toFixed(2)} pantallas`);
       }
       // CTA y nota enteros en el primer pantallazo, y la parte de arriba de los reels también.
       assert.ok(m.cta.bottom <= H && m.note.bottom <= H, `${where}: CTA o nota fuera del primer pantallazo`);
@@ -600,18 +624,22 @@ test('formulario: validaciones de cada paso y prefijos', { skip, timeout: 90000 
     // Cambiar a un sector normal oculta "Otro" y avanza solo.
     await choose(page, page.locator('.lf-chip', { hasText: 'Belleza y estética' }));
     await page.locator('[data-step="3"]').waitFor({ state: 'visible' });
-    // Paso 3: vacío no; "no tengo" sí (se guarda tal cual).
-    await page.locator('[data-step="3"] [data-next]').click();
+    // Paso 3: la inversión es obligatoria y tiene sus cinco opciones.
+    assert.deepEqual(await page.$$eval('[data-step="3"] .lf-opt span', (s) => s.map((x) => x.textContent.trim())), ['Menos de 300 €', 'Entre 300 y 600 €', 'Entre 600 y 1.500 €', 'Más de 1.500 €', 'Aún no lo sé']);
+    await choose(page, page.locator('[data-step="3"] .lf-opt', { hasText: 'Aún no lo sé' }));
+    await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
+    // Paso 4: vacío no; "no tengo" sí (se guarda tal cual).
+    await page.locator('[data-step="4"] [data-next]').click();
     assert.equal(await page.textContent('#e-perfil'), 'Escribe tu Instagram, tu TikTok o tu web.');
     await page.fill('#f-perfil', 'no tengo');
-    await page.locator('[data-step="3"] [data-next]').click();
-    // Paso 4: mínimo 2 letras.
-    await page.fill('#f-nombre', 'A');
     await page.locator('[data-step="4"] [data-next]').click();
+    // Paso 5: mínimo 2 letras.
+    await page.fill('#f-nombre', 'A');
+    await page.locator('[data-step="5"] [data-next]').click();
     assert.equal(await page.textContent('#e-nombre'), 'Escribe tu nombre.');
     await page.fill('#f-nombre', 'PRUEBA');
-    await page.locator('[data-step="4"] [data-next]').click();
-    // Paso 5: México (10 cifras), España (móvil) y "Otro" (con prefijo).
+    await page.locator('[data-step="5"] [data-next]').click();
+    // Paso 6: México (10 cifras), España (móvil) y "Otro" (con prefijo).
     await page.fill('#f-tel', '55 1234');
     await page.click('[data-submit]');
     assert.equal(await page.textContent('#e-tel'), 'Revisa el número: parece que le faltan o le sobran cifras.');
@@ -628,11 +656,11 @@ test('formulario: validaciones de cada paso y prefijos', { skip, timeout: 90000 
     await page.click('[data-submit]');
     await doneVisible(page);
     const lead = log.leads.at(-1);
-    assert.deepEqual([lead.servicio, lead.sector, lead.sector_otro, lead.perfil, lead.prefijo], ['ads', 'belleza', '', 'no tengo', 'OTRO']);
+    assert.deepEqual([lead.servicio, lead.sector, lead.sector_otro, lead.presupuesto, lead.perfil, lead.prefijo], ['ads', 'belleza', '', 'nose', 'no tengo', 'OTRO']);
     // WhatsApp se abre al momento: la fila llega al Sheet un instante después.
     for (let i = 0; i < 80 && sheetState.calls.at(-1)?.lead?.whatsapp !== '+447911123456'; i++) await new Promise((r) => setTimeout(r, 100));
     const row = sheetState.calls.at(-1).lead;
-    assert.deepEqual([row.whatsapp, row.negocio, row.perfil, row.perfil_url], ['+447911123456', 'Belleza y estética', 'no tengo', '']);
+    assert.deepEqual([row.whatsapp, row.negocio, row.inversion, row.perfil, row.perfil_url], ['+447911123456', 'Belleza y estética', 'Aún no lo sé', 'no tengo', '']);
     assert.deepEqual(log.errors, []);
   } finally {
     await browser.close();
@@ -645,13 +673,16 @@ test('formulario: borrador al recargar, doble clic, mínimo de 3 s y Contact una
     await page.locator('#formulario').scrollIntoViewIfNeeded();
     await page.locator('.lf-opt', { hasText: 'Gestión de redes sociales' }).click();
     await page.locator('.lf-chip', { hasText: 'Restauración' }).click();
+    await page.locator('[data-step="3"] .lf-opt', { hasText: 'Más de 1.500 €' }).click();
     await page.fill('#f-perfil', '@prueba');
-    await page.locator('[data-step="3"] [data-next]').click();
+    await page.locator('[data-step="4"] [data-next]').click();
     // Recargar a mitad: vuelve al mismo paso con las respuestas.
     await page.reload();
-    await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
+    await page.locator('[data-step="5"]').waitFor({ state: 'visible' });
     assert.equal(await page.isChecked('input[name="sector"][value="restauracion"]'), true);
+    assert.equal(await page.isChecked('input[name="presupuesto"][value="mas1500"]'), true);
     assert.equal(await page.inputValue('#f-perfil'), '@prueba');
+    await page.click('[data-back]');
     await page.click('[data-back]');
     await page.click('[data-back]');
     assert.equal(await page.isVisible('[data-step="2"]'), true);
@@ -664,6 +695,7 @@ test('formulario: borrador al recargar, doble clic, mínimo de 3 s y Contact una
     await page.locator('#formulario').scrollIntoViewIfNeeded();
     await page.locator('.lf-opt', { hasText: 'Gestión de redes sociales' }).click();
     await page.locator('.lf-chip', { hasText: 'Restauración' }).click();
+    await page.locator('[data-step="3"] .lf-opt', { hasText: 'Menos de 300 €' }).click();
     await page.fill('#f-perfil', '@prueba');
     await page.keyboard.press('Enter');
     await page.fill('#f-nombre', 'PRUEBA');

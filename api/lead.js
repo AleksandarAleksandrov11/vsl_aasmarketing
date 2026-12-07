@@ -61,6 +61,7 @@ export default {
         fbc: cleanFbc(p.fbc),
         fbp: cleanFbp(p.fbp),
         userData: leadUserData({ e164, name: lead.nombre, country }),
+        // Nombre interno del evento en Meta: igual que antes del cambio de oferta.
         customData: { content_name: 'Estrategia gratis' },
       })
       : Promise.resolve({ sent: false, reason: !fromSite ? 'origin' : p.optout === true ? 'optout' : 'no-consent' });

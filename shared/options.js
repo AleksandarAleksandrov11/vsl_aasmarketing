@@ -19,6 +19,21 @@ export const SECTORES = [
   { id: 'otro', label: 'Otro' },
 ];
 
+// Inversión mensual orientativa (paso 3). Sin orden de "mejor" a "peor": todas
+// valen igual y se usan solo para preparar un plan que encaje.
+export const PRESUPUESTOS = [
+  { id: 'menos300', label: 'Menos de 300 €' },
+  { id: '300a600', label: 'Entre 300 y 600 €' },
+  { id: '600a1500', label: 'Entre 600 y 1.500 €' },
+  { id: 'mas1500', label: 'Más de 1.500 €' },
+  { id: 'nose', label: 'Aún no lo sé' },
+];
+
+/** Texto de "Inversión al mes" para el Sheet, el correo y WhatsApp. */
+export function presupuestoLabel(id) {
+  return PRESUPUESTOS.find((x) => x.id === id)?.label || '';
+}
+
 /** Texto de "Necesita" para el Sheet, el correo y WhatsApp. */
 export function servicioLabel(id) {
   const s = SERVICIOS.find((x) => x.id === id);

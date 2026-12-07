@@ -30,10 +30,10 @@ async function pages() {
 }
 
 // Palabras de la oferta anterior. "llamada(s)" solo puede aparecer en las
-// frases que pidió Aleks: "Sin llamadas y sin compromiso" y la pregunta de la FAQ.
+// frases que pidió Aleks: "sin llamadas" (con o sin "y sin compromiso") y la pregunta de la FAQ.
 const FORBIDDEN = [/auditor[ií]a/i, /auditar/i, /videollamada/i, /15 minutos/i, /3 cambios/i, /mira si encajas/i];
 const allowedCall = (text) => text
-  .replace(/sin llamadas y sin compromiso/gi, '')
+  .replace(/sin llamadas(?: y sin compromiso)?/gi, '')
   .replace(/¿Tengo que hacer una llamada\?/g, '');
 
 test('sin guiones largos ni medios, sin emojis', async () => {
@@ -71,8 +71,34 @@ test('el CTA principal dice lo mismo en toda la landing', async () => {
   const html = await readFile(path.join(dist, 'index.html'), 'utf8');
   const ctas = [...html.matchAll(/<a class="btn(?: btn-light)?" href="#formulario"[^>]*>([^<]+)</g)].map((m) => m[1].trim());
   assert.ok(ctas.length >= 8, `solo ${ctas.length} CTA`);
-  assert.deepEqual([...new Set(ctas)], ['Quiero mi estrategia gratis']);
-  assert.match(html, /<a class="btn btn-s" href="#formulario">Estrategia gratis<\/a>/);
+  assert.deepEqual([...new Set(ctas)], ['Quiero mi plan']);
+  assert.match(html, /<a class="btn btn-s" href="#formulario">Pedir mi plan<\/a>/);
+});
+
+// La oferta es "un plan para tu negocio": "gratis" (o "gratuito") no aparece en
+// titulares, botones, metaetiquetas ni textos. Solo podría ir en la respuesta
+// de "¿Tiene algún coste?". Se exceptúan los nombres internos de los eventos de
+// Meta (content_name), que no se ven y no se cambian para no romper la medición.
+test('"gratis" solo en la respuesta sobre el coste', async () => {
+  const META_NAMES = /content_name: '(?:Formulario estrategia gratis|Estrategia gratis)'/g;
+  for (const { file, html } of await pages()) {
+    const faq = html.match(/¿Tiene algún coste\?[\s\S]*?<\/p>/)?.[0] || '';
+    const rest = html.replace(faq, '').replace(/"acceptedAnswer":\{[^}]*\}/g, '');
+    assert.ok(!/gratis|gratuit/i.test(visibleText(rest) + ' ' + attrText(rest) + ' ' + rest.replace(/<script[\s\S]*?<\/script>/g, '')), `${file}: "gratis" fuera de la FAQ del coste`);
+  }
+  const skip = new Set(['node_modules', 'dist', 'dist-test', '.git', 'test-results', 'salida', 'content.test.mjs', 'package-lock.json']);
+  const walk = async (dir) => {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      if (skip.has(e.name)) continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) await walk(p);
+      else if (/\.(m?js|gs|md|html|css|json|example)$/.test(e.name)) {
+        const src = (await readFile(p, 'utf8')).replace(META_NAMES, '');
+        assert.ok(!/gratis|gratuit/i.test(src), `${path.relative(root, p)}: "gratis" o "gratuito"`);
+      }
+    }
+  };
+  await walk(root);
 });
 
 // Cifras antiguas del caso Exoneris (las de las capturas anteriores, de octubre
@@ -137,8 +163,8 @@ test('solo cifras confirmadas en la landing', async () => {
     '18',
     // Publicaciones del perfil de Javier Núñez (alt de su captura)
     '11',
-    // "al menos 300 seguidores", de la reseña de Ana Alguera
-    '300',
+    // "al menos 300 seguidores", de la reseña de Ana Alguera, y los tramos de inversión (300, 600 y 1.500 €)
+    '300', '600', '1.500',
     // Textos: pasos, plazos, formulario, contacto y legal
     '1', '4', '5', '1/5', '100', '10/10', '100%', '2026', '695', '850', '590', '+34', '34', '0', '1.0', '6',
   ];

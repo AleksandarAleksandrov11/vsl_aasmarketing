@@ -110,7 +110,7 @@ asunto del correo. Para actualizarla:
   en las propiedades del script (cuidado con espacios al copiar). Tras cambiarlo
   en Vercel, Redeploy.
 - **No llega el correo**: revisa la carpeta de spam y que ejecutaste `probar`
-  para dar permisos. Las cuentas gratuitas de Google pueden enviar unos 100
+  para dar permisos. Las cuentas personales de Google (sin Workspace) pueden enviar unos 100
   correos al día con MailApp.
 - **Una solicitud no está en el Sheet**: en Vercel > Logs busca
   `NO SE HA GUARDADO EN EL SHEET`; la línea incluye la solicitud completa para

@@ -6,10 +6,10 @@
 
 import { esc, icon, picture, sprite, stars } from '../../scripts/lib/html.mjs';
 import {
-  SITE, CTA, RATING, META, HERO, HEADLINES, STATS, PAINS, RESULTS, VDN, EXONERIS, WORK, ACCOUNTS, TESTIMONIALS,
+  SITE, CTA, RATING, META, HERO, STEPS, AUDIENCE, HEADLINES, STATS, PAINS, RESULTS, VDN, EXONERIS, WORK, ACCOUNTS, TESTIMONIALS,
   ABOUT, FORM, FAQS, CLOSING,
 } from '../data/content.mjs';
-import { SERVICIOS, SECTORES } from '../../shared/options.js';
+import { SERVICIOS, SECTORES, PRESUPUESTOS } from '../../shared/options.js';
 import { COUNTRIES, OTHER } from '../../shared/phone.js';
 import { head, header, footer, stickyCta, cookieBanner, serverMeasurement } from './layout.mjs';
 
@@ -94,6 +94,10 @@ async function cases(ctx) {
       ${await caseCard(ctx, VDN, { id: 'vdn', avatar: vdnAvatar })}
       ${await caseCard(ctx, EXONERIS, { id: 'exoneris', avatar: exAvatar })}
     </div>
+    <div class="audience">
+      <h2 class="h2" id="t-quien">${esc(AUDIENCE.title)}</h2>
+      <p class="lead">${esc(AUDIENCE.text)}</p>
+    </div>
     <div class="cta-row">${ctaBtn()}</div>
   </div>
 </section>`;
@@ -113,12 +117,19 @@ async function results(ctx) {
 }
 
 function work() {
-  return `<section class="sec" id="como-trabajo" aria-labelledby="t-suena t-trabajo">
+  return `<section class="sec" id="como-trabajo" aria-labelledby="t-suena t-facil t-trabajo">
   <div class="wrap">
     <div class="sec-head"><h2 class="h2" id="t-suena">¿Te suena?</h2></div>
     <ul class="pains">
       ${PAINS.map((p) => `<li><span class="pain-x">${icon.x({ size: 18 })}</span>${esc(p)}</li>`).join('\n      ')}
     </ul>
+    <div class="sec-head work-head">
+      <h2 class="h2" id="t-facil">Así de fácil</h2>
+      <p class="lead">Cuéntame tu negocio y te preparo un plan para tus redes: qué cambiar en tu perfil, qué vídeos grabar y cómo usar los anuncios.</p>
+    </div>
+    <ol class="easy">
+      ${STEPS.map((t, i) => `<li><span class="easy-n" aria-hidden="true">${i + 1}</span><p>${esc(t)}</p></li>`).join('\n      ')}
+    </ol>
     <div class="sec-head work-head"><h2 class="h2" id="t-trabajo">Así trabajo</h2></div>
     <ul class="work">
       ${WORK.map((w) => `<li${w.wide ? ' class="work-wide"' : ''}><span class="work-ico">${icon[w.icon]({ size: 22 })}</span><b>${esc(w.title)}</b><span>${esc(w.text)}</span></li>`).join('\n      ')}
@@ -200,6 +211,7 @@ function formNotice(ctx) {
 function form(ctx) {
   const options = SERVICIOS.map((s) => `<label class="lf-opt"><input type="radio" name="servicio" value="${s.id}"><span>${esc(s.label)}</span></label>`).join('\n          ');
   const chips = SECTORES.map((s) => `<label class="lf-chip"><input type="radio" name="sector" value="${s.id}"><span>${esc(s.label)}</span></label>`).join('\n          ');
+  const budgets = PRESUPUESTOS.map((b) => `<label class="lf-opt"><input type="radio" name="presupuesto" value="${b.id}"><span>${esc(b.label)}</span></label>`).join('\n          ');
   const prefixes = COUNTRIES.map((c) => `<option value="${c.iso}"${c.iso === 'ES' ? ' selected' : ''}>${esc(c.name)} +${c.code}</option>`).join('')
     + `<option value="${OTHER}">Otro país (escribe el prefijo)</option>`;
   const next = `<button type="button" class="btn lf-next" data-next>Continuar ${icon.arrow()}</button>`;
@@ -214,7 +226,7 @@ function form(ctx) {
       <form class="lf" data-form novalidate>
         <div class="lf-top">
           <button type="button" class="lf-back" data-back hidden>${icon.back()} Atrás</button>
-          <span class="lf-count" aria-hidden="true"><span data-count>1</span>/5</span>
+          <span class="lf-count" aria-hidden="true"><span data-count>1</span>/6</span>
         </div>
         <div class="lf-bar" aria-hidden="true"><span data-bar></span></div>
         <p class="sr-only" aria-live="polite" data-live></p>
@@ -243,7 +255,15 @@ function form(ctx) {
           </div>
         </fieldset>
 
-        <div class="lf-step" data-step="3" hidden>
+        <fieldset class="lf-step" data-step="3" hidden aria-describedby="h-presupuesto">
+          <legend class="lf-q">¿Cuánto tienes pensado invertir al mes en redes y anuncios?</legend>
+          <p class="lf-help lf-help-top" id="h-presupuesto">Así te preparo un plan que encaje con tu negocio.</p>
+          <div class="lf-options lf-budget">
+          ${budgets}
+          </div>
+        </fieldset>
+
+        <div class="lf-step" data-step="4" hidden>
           <label class="lf-q" for="f-perfil">¿Cuál es el Instagram de tu negocio?</label>
           <input class="lf-input" id="f-perfil" name="perfil" type="text" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="@tunegocio" aria-describedby="h-perfil e-perfil">
           <p class="lf-help" id="h-perfil">Si no tienes Instagram, pon tu TikTok o tu web.</p>
@@ -251,15 +271,15 @@ function form(ctx) {
           ${next}
         </div>
 
-        <div class="lf-step" data-step="4" hidden>
+        <div class="lf-step" data-step="5" hidden>
           <label class="lf-q" for="f-nombre">¿Cómo te llamas?</label>
           <input class="lf-input" id="f-nombre" name="nombre" type="text" maxlength="60" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Tu nombre" aria-describedby="e-nombre">
           <p class="lf-err" id="e-nombre" data-err></p>
           ${next}
         </div>
 
-        <div class="lf-step" data-step="5" hidden>
-          <label class="lf-q" for="f-tel">¿A qué WhatsApp te mando la estrategia?</label>
+        <div class="lf-step" data-step="6" hidden>
+          <label class="lf-q" for="f-tel">¿A qué WhatsApp te mando el plan?</label>
           <div class="lf-phone">
             <div class="lf-prefix">
               <span data-prefix-label aria-hidden="true">+34</span>

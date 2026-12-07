@@ -64,8 +64,8 @@ const SERVICIOS = {
 };
 const PASOS_ESTRATEGIA = [
   'Me escribes «INFO» por mensaje.',
-  'Analizo tu perfil y preparo tu estrategia con los cambios que haría.',
-  'Te la mando en menos de 24 horas, gratis.',
+  'Analizo tu perfil y te preparo un plan para tus redes.',
+  'Te lo mando en menos de 24 horas, con un precio cerrado por si quieres que lo haga yo.',
 ];
 // Más vídeos de VDN, recortados de sus cuadrículas de Instagram y TikTok (la
 // cifra es la que se ve en cada celda; el contador original queda fuera del recorte).
@@ -484,10 +484,10 @@ async function servicios() {
   <h2 class="h m">Paso a paso</h2>
   <div class="steps">${WORK.map((w) => `<div class="step"><span class="ic">${stepIcons[w.icon]}</span><div><b>${esc(w.title)}</b><span>${esc(w.text)}</span></div></div>`).join('')}</div>
 </div>${foot()}`)],
-    ['08-estrategia-gratis', doc(`${top('Servicios')}
+    ['08-tu-plan', doc(`${top('Servicios')}
 <div class="safe center">
   <p class="eyebrow">Empieza aquí</p>
-  <h2 class="h m">Tu estrategia gratis</h2>
+  <h2 class="h m">Tu plan para tu negocio</h2>
   <p class="lead">En menos de 24 horas. Sin llamadas y sin compromiso.</p>
   <div class="steps">${PASOS_ESTRATEGIA.map((x, i) => `<div class="step" style="align-items:center"><span class="ic" style="font-size:32px;font-weight:800">${i + 1}</span><div><b style="font-size:34px;font-weight:700">${esc(x)}</b></div></div>`).join('')}</div>
 </div>${foot()}`, 'white')],

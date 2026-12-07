@@ -26,7 +26,7 @@ export function head(ctx, { title, description, path = '/', ogTitle, ogDescripti
 <meta property="og:image" content="${og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AAS Marketing. Estrategia gratis de redes sociales y Meta Ads.">
+<meta property="og:image:alt" content="AAS Marketing. Un plan para que tus redes te traigan clientes.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(ogTitle || title)}">
 <meta name="twitter:description" content="${esc(ogDescription || description)}">

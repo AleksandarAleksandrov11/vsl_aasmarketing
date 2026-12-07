@@ -276,7 +276,9 @@ button { cursor: pointer; }
 .hero-title span { display: block; white-space: nowrap; }
 .hero-sub {
   margin-top: 14px;
-  max-width: 30ch;
+  /* En em y no en ch: el ch cambia con la fuente y, mientras carga Manrope,
+     la frase se partiría en otra línea más (salto de diseño). 18.3em ≈ 30ch de Manrope. */
+  max-width: 18.3em;
   font-size: var(--text-lead);
   line-height: 1.45;
   color: var(--ink-soft);
@@ -289,6 +291,7 @@ button { cursor: pointer; }
   font-size: 0.875rem;
   line-height: 1.45;
   color: var(--ink-mute);
+  text-wrap: balance;
 }
 .trust {
   display: flex;

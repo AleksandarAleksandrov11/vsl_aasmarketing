@@ -29,7 +29,7 @@ p{margin-top:24px;font-size:26px;font-weight:600;color:#46464d;letter-spacing:-.
 <div class="wrap">
   <img class="logo" src="${a('img/logo-aas.svg')}" alt="">
   <h1><span>Más clientes</span><span>desde tus</span><span>redes sociales</span></h1>
-  <p>Tu estrategia gratis en menos de 24 horas.</p>
+  <p>Un plan para tu negocio en menos de 24 horas.</p>
   <div class="card"><img src="${a('img/results/tatuajes-946mil.webp')}" style="top:-${(200 / 800) * 316}px"><span class="views">▶ 946 mil</span></div>
   <div class="url">vsl.aasmarketing.com</div>
 </div>`;
