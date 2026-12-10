@@ -43,7 +43,7 @@ export function loadPixel() {
   // Sin PageView automáticos al cambiar el #ancla o el historial (los CTA bajan a
   // #formulario): solo los eventos que mandamos, con su event_id.
   n.disablePushState = true;
-  // Sin eventos automáticos (clics, metadatos): solo los cuatro que mandamos.
+  // Sin eventos automáticos (clics, metadatos): solo los que mandamos.
   window.fbq('set', 'autoConfig', false, PIXEL_ID);
   window.fbq('init', PIXEL_ID);
   // El script de Meta va después del contenido para no frenar la carga.
@@ -51,7 +51,8 @@ export function loadPixel() {
   else window.addEventListener('load', inject, { once: true });
 }
 
-export function pixelTrack(name, params, eventID) {
+// `custom`: evento propio de la cuenta (fbq trackCustom), no uno estándar de Meta.
+export function pixelTrack(name, params, eventID, { custom = false } = {}) {
   if (!PIXEL_ID || !hasMarketing()) return;
   loadPixel();
   if (revoked) {
@@ -59,7 +60,7 @@ export function pixelTrack(name, params, eventID) {
     window.fbq('consent', 'grant');
     revoked = false;
   }
-  window.fbq('track', name, params || {}, { eventID });
+  window.fbq(custom ? 'trackCustom' : 'track', name, params || {}, { eventID });
 }
 
 export function revokePixel() {

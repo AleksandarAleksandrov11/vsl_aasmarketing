@@ -1,4 +1,4 @@
-// Eventos de Meta: PageView, ViewContent, Lead y Contact. Ninguno más.
+// Eventos de Meta: PageView, ViewContent, Lead (o LeadSinPresupuesto) y Contact. Ninguno más.
 // Cada evento lleva un event_id único que se usa igual en el navegador
 // (píxel) y en el servidor (API de conversiones) para que Meta deduplique.
 // El servidor recibe el evento acepten o no las cookies, salvo que el visitante

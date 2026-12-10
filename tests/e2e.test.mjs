@@ -167,7 +167,7 @@ async function choose(page, option) {
   throw new Error('no se marca la opción');
 }
 
-async function fillForm(page, { otro = true } = {}) {
+async function fillForm(page, { otro = true, presupuesto = 'Entre 600 y 1.500 €' } = {}) {
   await page.locator('#formulario').scrollIntoViewIfNeeded();
   await choose(page, page.locator('.lf-opt', { hasText: 'Las dos' }));
   await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
@@ -180,7 +180,7 @@ async function fillForm(page, { otro = true } = {}) {
   }
   // Paso 3: inversión al mes (un toque y avanza sola).
   await page.locator('[data-step="3"]').waitFor({ state: 'visible' });
-  await choose(page, page.locator('[data-step="3"] .lf-opt', { hasText: 'Entre 600 y 1.500 €' }));
+  await choose(page, page.locator('[data-step="3"] .lf-opt', { hasText: presupuesto }));
   await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
   await settle(page);
   await page.fill('#f-perfil', 'instagram.com/prueba');
@@ -1109,5 +1109,57 @@ test('retirar y volver a aceptar no repite eventos en el píxel', { skip, timeou
     assert.deepEqual(log.errors, []);
   } finally {
     await browser.close();
+  }
+});
+
+// El píxel solo manda Lead a quien tiene presupuesto (300 € o más al mes); al resto,
+// el evento propio LeadSinPresupuesto. El lead se guarda y abre WhatsApp igual.
+test('píxel: Lead solo con presupuesto y LeadSinPresupuesto con "Menos de 300 €" o "Aún no lo sé"', { skip, timeout: 240000 }, async () => {
+  sheetState.mode = 'ok';
+  const cases = [
+    ['Menos de 300 €', false],
+    ['Aún no lo sé', false],
+    ['Entre 300 y 600 €', true],
+    ['Entre 600 y 1.500 €', true],
+    ['Más de 1.500 €', true],
+  ];
+  for (const [presupuesto, isLead] of cases) {
+    const { browser, page, log } = await open(pw.chromium, { viewport: { width: 1440, height: 900 } });
+    try {
+      await page.click('[data-ck="accept"]');
+      await page.waitForFunction(() => Array.isArray(window.__fbq));
+      sheetState.calls.length = 0;
+      await fillForm(page, { otro: false, presupuesto });
+      await page.click('[data-submit]');
+      await doneVisible(page);
+      const calls = await page.evaluate(() => window.__fbq);
+      const lead = calls.filter((c) => c[0] === 'track' && c[1] === 'Lead');
+      const sin = calls.filter((c) => c[0] === 'trackCustom' && c[1] === 'LeadSinPresupuesto');
+      const sent = log.leads.at(-1);
+      if (isLead) {
+        assert.equal(lead.length, 1, `${presupuesto}: un Lead`);
+        assert.equal(sin.length, 0, `${presupuesto}: sin LeadSinPresupuesto`);
+        assert.deepEqual(lead[0][2], { content_name: 'Estrategia gratis', presupuesto });
+        assert.equal(lead[0][3].eventID, sent.event_id, 'mismo event_id que el servidor');
+      } else {
+        assert.equal(lead.length, 0, `${presupuesto}: sin Lead en el píxel`);
+        assert.equal(sin.length, 1, `${presupuesto}: un LeadSinPresupuesto`);
+        assert.deepEqual(sin[0][2], { presupuesto });
+        assert.equal(sin[0][3].eventID, sent.event_id, 'mismo event_id que el servidor');
+      }
+      // Ningún otro evento estándar al enviar (Contact sale al abrir WhatsApp).
+      const std = calls.filter((c) => c[0] === 'track').map((c) => c[1]);
+      assert.deepEqual(std.filter((n) => !['PageView', 'ViewContent', 'Lead', 'Contact'].includes(n)), []);
+      // El lead se guarda igual, con la inversión, y WhatsApp lleva el presupuesto.
+      for (let i = 0; i < 100 && !sheetState.calls.length; i++) await page.waitForTimeout(100);
+      const row = sheetState.calls.at(-1).lead;
+      assert.equal(row.inversion, presupuesto);
+      assert.equal(row.nombre, 'PRUEBA');
+      for (let i = 0; i < 100 && !log.wa.length; i++) await page.waitForTimeout(100);
+      assert.ok(log.wa.some((u) => new URL(u).searchParams.get('text').includes(`Inversión al mes: ${presupuesto}`)), 'WhatsApp con el presupuesto');
+      assert.deepEqual(log.errors, []);
+    } finally {
+      await browser.close();
+    }
   }
 });

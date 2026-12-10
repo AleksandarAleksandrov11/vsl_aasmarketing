@@ -19,6 +19,8 @@ const DRAFT = 'aas_form'; // sessionStorage: respuestas en curso
 const DONE = 'aas_done'; // sessionStorage: pantalla de éxito al volver de WhatsApp
 const PENDING = 'aas_pending'; // localStorage: envíos sin confirmar por el servidor
 const TOTAL = 6;
+// Respuestas de inversión con las que el píxel manda Lead (300 € o más al mes).
+const CON_PRESUPUESTO = new Set(['300a600', '600a1500', 'mas1500']);
 const MIN_MS = 3000; // antispam: tiempo mínimo entre abrir el formulario y enviarlo
 // Lo justo para que se pinte la pantalla de éxito y salgan las peticiones del
 // píxel antes de abrir WhatsApp.
@@ -383,10 +385,19 @@ export function initForm() {
       ts: Date.now(),
     };
 
-    // 1. Lead en el navegador (solo con consentimiento), mismo event_id que el servidor.
+    // 1. Píxel (solo con consentimiento), mismo event_id que el servidor. Para que la
+    // campaña optimice por quien tiene presupuesto, el píxel solo manda Lead con
+    // 300 € o más al mes; con "Menos de 300 €" o "Aún no lo sé" manda el evento
+    // propio LeadSinPresupuesto. Los dos llevan el presupuesto. El lead se guarda,
+    // se avisa y abre WhatsApp igual en todos los casos.
     // content_name es el nombre interno del evento en Meta: no se ve y no cambia con la
     // oferta, para no romper conversiones ni públicos que dependan de él.
-    pixelTrack('Lead', { content_name: 'Estrategia gratis' }, payload.event_id);
+    const presupuesto = presupuestoLabel(val('presupuesto'));
+    if (CON_PRESUPUESTO.has(val('presupuesto'))) {
+      pixelTrack('Lead', { content_name: 'Estrategia gratis', presupuesto }, payload.event_id);
+    } else {
+      pixelTrack('LeadSinPresupuesto', { presupuesto }, payload.event_id, { custom: true });
+    }
     // 2. Guardar primero: si la red falla o se cierra la página, se reenvía después.
     // Sin consentimiento de marketing, la copia del navegador va sin datos de campaña.
     savePending([...pending(), { p: restrict(payload), n: 1, at: Date.now() }]);
