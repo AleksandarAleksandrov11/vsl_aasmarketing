@@ -1,6 +1,7 @@
 // POST /api/lead: recibe el formulario.
 // En paralelo y sin depender una cosa de otra:
-//   a) Lead a la API de conversiones de Meta (mismo event_id que el navegador).
+//   a) Lead a la API de conversiones de Meta (mismo event_id que el navegador);
+//      LeadSinPresupuesto si invierte menos de 300 € al mes o aún no lo sabe.
 //   b) Guardado en Google Sheets (Apps Script) con reintentos.
 //   c) Copia opcional en base de datos propia (desactivada por defecto).
 // Responde {ok: true, saved}. Si el Sheet no ha podido guardarla, deja el lead
@@ -12,6 +13,7 @@ import { buildLead } from '../lib/lead.js';
 import { sendEvent, capiAllowed, cleanEventId, cleanFbc, cleanFbp, sourceUrl, eventTime, leadUserData } from '../lib/meta.js';
 import { saveToSheet } from '../lib/sheet.js';
 import { saveToDb } from '../lib/db.js';
+import { conPresupuesto } from '../shared/options.js';
 
 const MAX_BODY = 16 * 1024;
 const MIN_MS = 3000;
@@ -50,9 +52,12 @@ export default {
     const dedupe = createHash('sha256').update(eventId).digest('hex').slice(0, 32);
     const fromSite = sameOrigin(request);
 
+    const withBudget = conPresupuesto(p.presupuesto);
     const meta = fromSite && capiAllowed(p.consent === true, p.optout === true)
       ? sendEvent({
-        name: 'Lead',
+        // Misma regla que el píxel: Lead solo con 300 € o más al mes; si no,
+        // LeadSinPresupuesto con el presupuesto. Mismo event_id y mismos datos.
+        name: withBudget ? 'Lead' : 'LeadSinPresupuesto',
         id: eventId,
         time: eventTime(p.ts),
         url: sourceUrl(p.page_url, request),
@@ -62,7 +67,7 @@ export default {
         fbp: cleanFbp(p.fbp),
         userData: leadUserData({ e164, name: lead.nombre, country }),
         // Nombre interno del evento en Meta: igual que antes del cambio de oferta.
-        customData: { content_name: 'Estrategia gratis' },
+        customData: withBudget ? { content_name: 'Estrategia gratis' } : { presupuesto: lead.inversion },
       })
       : Promise.resolve({ sent: false, reason: !fromSite ? 'origin' : p.optout === true ? 'optout' : 'no-consent' });
 

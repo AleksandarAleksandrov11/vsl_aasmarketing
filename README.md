@@ -219,10 +219,10 @@ cifras, las flechas de cuentas y opiniones y el enlace a las reseñas de Google.
       llega la fila, llega el correo y se abre WhatsApp con el mensaje bien escrito.
 - [ ] "Probar eventos" de Meta: PageView, ViewContent, Lead y Contact por
       servidor y navegador, deduplicados ([docs/meta.md](docs/meta.md), paso 7).
-      En el navegador, el Lead solo sale con 300 € o más al mes de inversión; con
-      "Menos de 300 €" o "Aún no lo sé" sale el evento propio LeadSinPresupuesto.
-      Los dos llevan el parámetro `presupuesto`. El Lead por servidor (API de
-      conversiones, `api/lead.js`) sigue saliendo con todos los envíos.
+      El Lead solo sale con 300 € o más al mes de inversión; con "Menos de 300 €"
+      o "Aún no lo sé" sale el evento propio LeadSinPresupuesto, con el parámetro
+      `presupuesto`. La regla es la misma en el navegador y por servidor (API de
+      conversiones, `api/lead.js`), con el mismo event_id para deduplicar.
 - [ ] `META_TEST_EVENT_CODE` vacío y Redeploy.
 - [ ] Lighthouse móvil sobre la URL de Vercel (PageSpeed Insights:
       [pagespeed.web.dev](https://pagespeed.web.dev)) y apunta las cifras.

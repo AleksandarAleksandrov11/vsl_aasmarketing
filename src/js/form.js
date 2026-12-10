@@ -6,7 +6,7 @@
 // Sheet, la base de datos y Meta descartan los repetidos).
 
 import { $, $$, uuid, sleep, session, local, withoutClickIds, pageOnly } from './util.js';
-import { servicioLabel, negocioLabel, presupuestoLabel, clean } from '../../shared/options.js';
+import { servicioLabel, negocioLabel, presupuestoLabel, conPresupuesto, clean } from '../../shared/options.js';
 import { normalizePhone, detectCountry, PHONE_ERRORS, OTHER, COUNTRIES } from '../../shared/phone.js';
 import { normalizeProfile } from '../../shared/profile.js';
 import { getAttribution } from './attribution.js';
@@ -19,8 +19,6 @@ const DRAFT = 'aas_form'; // sessionStorage: respuestas en curso
 const DONE = 'aas_done'; // sessionStorage: pantalla de éxito al volver de WhatsApp
 const PENDING = 'aas_pending'; // localStorage: envíos sin confirmar por el servidor
 const TOTAL = 6;
-// Respuestas de inversión con las que el píxel manda Lead (300 € o más al mes).
-const CON_PRESUPUESTO = new Set(['300a600', '600a1500', 'mas1500']);
 const MIN_MS = 3000; // antispam: tiempo mínimo entre abrir el formulario y enviarlo
 // Lo justo para que se pinte la pantalla de éxito y salgan las peticiones del
 // píxel antes de abrir WhatsApp.
@@ -393,7 +391,7 @@ export function initForm() {
     // content_name es el nombre interno del evento en Meta: no se ve y no cambia con la
     // oferta, para no romper conversiones ni públicos que dependan de él.
     const presupuesto = presupuestoLabel(val('presupuesto'));
-    if (CON_PRESUPUESTO.has(val('presupuesto'))) {
+    if (conPresupuesto(val('presupuesto'))) {
       pixelTrack('Lead', { content_name: 'Estrategia gratis', presupuesto }, payload.event_id);
     } else {
       pixelTrack('LeadSinPresupuesto', { presupuesto }, payload.event_id, { custom: true });

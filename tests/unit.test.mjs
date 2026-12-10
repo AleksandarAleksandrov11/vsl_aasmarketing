@@ -358,7 +358,7 @@ test('/api/lead: Lead a Meta salvo oposición', async () => {
     }
     return realFetch(u, init);
   };
-  const body = (extra) => ({ event_id: `evt-${Math.random().toString(36).slice(2, 12)}`, servicio: 'redes', sector: 'salud', perfil: '@prueba', nombre: 'PRUEBA', prefijo: 'ES', telefono: '600000000', elapsed_ms: 9000, ...extra });
+  const body = (extra) => ({ event_id: `evt-${Math.random().toString(36).slice(2, 12)}`, servicio: 'redes', sector: 'salud', presupuesto: '600a1500', perfil: '@prueba', nombre: 'PRUEBA', prefijo: 'ES', telefono: '600000000', elapsed_ms: 9000, ...extra });
   try {
     await leadApi.fetch(post(body({ consent: false })));
     assert.equal(graph.length, 1, 'sin cookies y sin oposición: Lead por servidor');
@@ -367,6 +367,33 @@ test('/api/lead: Lead a Meta salvo oposición', async () => {
     await leadApi.fetch(post(body({ consent: false, optout: true })));
     await leadApi.fetch(post(body({ consent: true, optout: true })));
     assert.equal(graph.length, 1, 'con oposición no se manda nada a Meta');
+
+    // Lead solo con 300 € o más al mes; si no, LeadSinPresupuesto con el presupuesto.
+    // Mismo event_id que el navegador y mismos datos de usuario en los dos casos.
+    const cases = [
+      ['menos300', 'LeadSinPresupuesto', { presupuesto: 'Menos de 300 €' }],
+      ['nose', 'LeadSinPresupuesto', { presupuesto: 'Aún no lo sé' }],
+      ['300a600', 'Lead', { content_name: 'Estrategia gratis' }],
+      ['600a1500', 'Lead', { content_name: 'Estrategia gratis' }],
+      ['mas1500', 'Lead', { content_name: 'Estrategia gratis' }],
+    ];
+    for (const [presupuesto, name, customData] of cases) {
+      for (const consent of [true, false]) {
+        graph.length = 0;
+        const b = body({ presupuesto, consent });
+        const res = await (await leadApi.fetch(post(b))).json();
+        assert.deepEqual(res, { ok: true, saved: true }, `${presupuesto}: se guarda igual`);
+        assert.equal(graph.length, 1, `${presupuesto}: un solo evento a Meta`);
+        assert.equal(graph[0].event_name, name, `${presupuesto} (consent ${consent})`);
+        assert.equal(graph[0].event_id, b.event_id);
+        assert.deepEqual(graph[0].custom_data, customData);
+        assert.ok(graph[0].user_data.ph && graph[0].user_data.fn, 'teléfono y nombre en hash');
+      }
+    }
+    // Sin respuesta (formulario antiguo en caché): tampoco cuenta como Lead.
+    graph.length = 0;
+    await leadApi.fetch(post(body({ presupuesto: undefined })));
+    assert.equal(graph[0].event_name, 'LeadSinPresupuesto');
   } finally {
     globalThis.fetch = realFetch;
     server.close();

@@ -30,6 +30,12 @@ export const PRESUPUESTOS = [
 ];
 
 /** Texto de "Inversión al mes" para el Sheet, el correo y WhatsApp. */
+// Meta solo cuenta como Lead (píxel y API de conversiones) a quien invierte 300 € o
+// más al mes. Con "Menos de 300 €", "Aún no lo sé" o sin respuesta, el evento es
+// LeadSinPresupuesto. El lead se guarda y se avisa igual en todos los casos.
+const CON_PRESUPUESTO = new Set(['300a600', '600a1500', 'mas1500']);
+export const conPresupuesto = (id) => CON_PRESUPUESTO.has(id);
+
 export function presupuestoLabel(id) {
   return PRESUPUESTOS.find((x) => x.id === id)?.label || '';
 }
