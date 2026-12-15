@@ -89,11 +89,21 @@ export const HERO = {
   sub: 'Para negocios nuevos o que ya tienen clientes y quieren que las redes les traigan más.',
   note: 'Te lo mando por WhatsApp en menos de 24 horas. Sin llamadas.',
   trust: [RATING, '+30 cuentas', '+20 M de visitas'], // la primera lleva la estrella
-  // Los tres reels con más visitas: el del centro, el de más.
-  cards: ['406 mil', '1,1 M', '306,9 mil'].map((v) => RESULTS.find((r) => r.views === v)),
+  // Tres reels de clientes distintos: el del centro, el de más visitas.
+  cards: ['406 mil', '1,1 M', '752 mil'].map((v) => RESULTS.find((r) => r.views === v)),
 };
 
-// Banda de cifras en bucle (solo cifras confirmadas: web, casos y capturas).
+// Testimonios en vídeo (carrusel debajo del hero). El primero arranca solo al
+// entrar. Para añadir otro: deja el .mp4 en assets/video y el primer fotograma en
+// assets/img/testimonios, y añade una línea aquí (en el orden en que se ven).
+// Vídeos en 720x1280 (H.264 + AAC, "faststart"); el original de 100 MB no sirve.
+export const VIDEO_TESTIMONIALS = [
+  { name: 'Diego', business: 'VDN Performance', sector: 'Reprogramaciones de coches en Madrid', video: 'video/testimonio-diego-vdn.mp4', poster: 'img/testimonios/diego-vdn.jpg' },
+  { name: 'Ana Tello', business: 'Tatuadora en Málaga', video: 'video/testimonio-ana-tello.mp4', poster: 'img/testimonios/ana-tello.jpg' },
+];
+
+// Cifras confirmadas (web, casos y capturas). Ya no salen en la landing: las usan
+// las historias de Instagram (historias/generar.mjs).
 export const STATS = [
   { value: '+20 M', label: 'visitas en vídeos de clientes' },
   { value: '+5.000', label: 'leads con Meta Ads en 3 meses' },

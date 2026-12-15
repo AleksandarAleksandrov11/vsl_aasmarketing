@@ -1,12 +1,13 @@
 // Landing: una sola página con un único objetivo, que rellenen el formulario.
 // Antes del formulario no hay enlaces a WhatsApp, teléfono, correo ni
 // Instagram: todos los CTA bajan a #formulario.
-// Orden: hero, cifras, formulario, casos, resultados, ¿Te suena? + Así trabajo,
-// cuentas y opiniones, Soy Aleks, preguntas y cierre.
+// Orden: hero, testimonios en vídeo, los tres reels con más visitas, formulario,
+// casos, resultados, ¿Te suena? + Así trabajo, cuentas y opiniones, Soy Aleks,
+// preguntas y cierre.
 
 import { esc, icon, picture, sprite, stars } from '../../scripts/lib/html.mjs';
 import {
-  SITE, CTA, RATING, META, HERO, STEPS, HEADLINES, STATS, PAINS, RESULTS, VDN, EXONERIS, WORK, ACCOUNTS, TESTIMONIALS,
+  SITE, CTA, RATING, META, HERO, VIDEO_TESTIMONIALS, STEPS, HEADLINES, PAINS, RESULTS, VDN, EXONERIS, WORK, ACCOUNTS, TESTIMONIALS,
   ABOUT, FORM, FAQS, CLOSING,
 } from '../data/content.mjs';
 import { SERVICIOS, SECTORES, PRESUPUESTOS } from '../../shared/options.js';
@@ -25,27 +26,67 @@ async function reelCard(ctx, r, { sizes, widths = [300, 450, 600], priority = fa
       </figure>`;
 }
 
-async function hero(ctx) {
-  const [left, main, right] = HERO.cards;
-  const side = '(min-width: 1024px) 230px, calc((100vw - 40px) * 0.35)';
+function hero() {
   return `<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <h1 class="hero-title" id="hero-title">${HERO.title.map((l) => `<span>${esc(l)}</span>`).join(' ')}</h1>
-      <p class="hero-sub">${esc(HERO.sub)}</p>
-      <div class="hero-cta">${ctaBtn('btn', ' data-hero-cta')}</div>
-      <p class="hero-note">${esc(HERO.note)}</p>
-      <ul class="trust">
-        ${HERO.trust.map((t, i) => `<li>${i === 0 ? `${icon.star()} ` : ''}${esc(t)}</li>`).join('\n        ')}
-      </ul>
-    </div>
-    <div class="hero-visual">
-      ${await reelCard(ctx, left, { sizes: side, eager: true, caption: false, cls: 'rc-side' })}
-      ${await reelCard(ctx, main, { sizes: '(min-width: 1024px) 300px, calc((100vw - 40px) * 0.48)', widths: [270, 400, 540, 800], priority: true, caption: false, cls: 'rc-main' })}
-      ${await reelCard(ctx, right, { sizes: side, eager: true, caption: false, cls: 'rc-side' })}
-    </div>
+  <div class="wrap hero-copy">
+    <h1 class="hero-title" id="hero-title">${HERO.title.map((l) => `<span>${esc(l)}</span>`).join(' ')}</h1>
+    <p class="hero-sub">${esc(HERO.sub)}</p>
+    <div class="hero-cta">${ctaBtn('btn', ' data-hero-cta')}</div>
+    <p class="hero-note">${esc(HERO.note)}</p>
+    <ul class="trust">
+      ${HERO.trust.map((t, i) => `<li>${i === 0 ? `${icon.star()} ` : ''}${esc(t)}</li>`).join('\n      ')}
+    </ul>
   </div>
 </section>`;
+}
+
+// Testimonios en vídeo: carrusel con el vídeo del centro grande y el siguiente
+// asomando. El primero arranca solo al verse (sin sonido si el navegador no deja
+// otra cosa; el primer toque lo activa). Se pasa con el dedo o con las flechas;
+// solo suena el del centro. Lo mueve media.js (initVideoTestimonials).
+async function videoTestimonials(ctx) {
+  const total = VIDEO_TESTIMONIALS.length;
+  const slides = await Promise.all(VIDEO_TESTIMONIALS.map(async (t, i) => {
+    const poster = await ctx.assets.image(t.poster, [540]);
+    const video = await ctx.assets.file(t.video);
+    const who = `${t.name}, ${t.business}`;
+    return `<figure class="tv-slide${i === 0 ? ' is-active' : ''}" data-tv-slide role="group" aria-roledescription="vídeo" aria-label="${i + 1} de ${total}: ${esc(who)}">
+        <div class="tv-media">
+          <video src="${video}" poster="${poster.fallback}" width="720" height="1280" playsinline muted preload="${i === 0 ? 'metadata' : 'none'}" aria-label="Testimonio en vídeo de ${esc(who)}" data-tv-video></video>
+          <button type="button" class="tv-big" data-tv-toggle aria-label="Reproducir el testimonio de ${esc(t.name)}">${icon.play({ size: 34 })}</button>
+          <div class="tv-ctrl">
+            <button type="button" class="tv-btn tv-sound" data-tv-sound aria-label="Activar el sonido" aria-pressed="false">${icon.soundOff({ size: 20, cls: 'i-off' })}${icon.soundOn({ size: 20, cls: 'i-on' })}<span class="tv-sound-txt">Activar sonido</span></button>
+            <button type="button" class="tv-btn" data-tv-full aria-label="Ver en pantalla completa">${icon.expand({ size: 20 })}</button>
+          </div>
+          <span class="tv-bar" aria-hidden="true"><span data-tv-bar></span></span>
+        </div>
+        <figcaption><b>${esc(t.name)}</b><span>${esc(t.business)}${t.sector ? ` · ${esc(t.sector)}` : ''}</span></figcaption>
+      </figure>`;
+  }));
+  return `<section class="tv" id="testimonios" aria-labelledby="t-tv">
+  <div class="wrap"><h2 class="tv-title" id="t-tv">Lo que dicen mis clientes</h2></div>
+  <div class="tv-track" data-tv role="region" aria-roledescription="carrusel" aria-label="Testimonios en vídeo de clientes" tabindex="-1">
+    ${slides.join('\n    ')}
+  </div>
+  ${total > 1 ? `<div class="tv-nav">
+    <button type="button" class="tv-arrow" data-tv-prev aria-label="Testimonio anterior" disabled>${icon.chevronL({ size: 22 })}</button>
+    <span class="tv-dots" aria-hidden="true">${VIDEO_TESTIMONIALS.map((_, i) => `<span${i === 0 ? ' class="on"' : ''}></span>`).join('')}</span>
+    <button type="button" class="tv-arrow" data-tv-next aria-label="Siguiente testimonio">${icon.chevronR({ size: 22 })}</button>
+  </div>` : ''}
+</section>`;
+}
+
+// Los tres reels de clientes distintos, en abanico, justo antes del formulario.
+async function heroReels(ctx) {
+  const [left, main, right] = HERO.cards;
+  const side = '(min-width: 1024px) 230px, calc((100vw - 40px) * 0.35)';
+  return `<div class="hero-reels" role="region" aria-label="Reels de clientes con más visitas">
+  <div class="wrap hero-visual">
+    ${await reelCard(ctx, left, { sizes: side, caption: false, cls: 'rc-side' })}
+    ${await reelCard(ctx, main, { sizes: '(min-width: 1024px) 300px, calc((100vw - 40px) * 0.48)', widths: [270, 400, 540, 800], caption: false, cls: 'rc-main' })}
+    ${await reelCard(ctx, right, { sizes: side, caption: false, cls: 'rc-side' })}
+  </div>
+</div>`;
 }
 
 // Bucle infinito: la lista se repite una vez para que no haya corte. La copia
@@ -55,14 +96,6 @@ const loop = (tag, items, cls = '', attrs = '') => `<div class="mq${cls ? ` ${cl
     <${tag} class="mq-track">${items}</${tag}>
     <${tag} class="mq-track" aria-hidden="true">${items.replace(/<button /g, '<button tabindex="-1" ')}</${tag}>
   </div>`;
-
-// Cifras: siempre en movimiento hacia la izquierda.
-function stats() {
-  const items = STATS.map((s) => `<li class="mq-item"><b>${s.star ? icon.star({ size: 22 }) : ''}${esc(s.value)}</b><span>${esc(s.label)}</span></li>`).join('');
-  return `<section class="band" aria-label="Resultados en cifras">
-  ${loop('ul', items)}
-</section>`;
-}
 
 // Prueba del caso, de arriba abajo: la captura real de la cuenta y, de más a menos
 // visitas, cada vídeo (su captura con las visitas) y, si lo hay, sus estadísticas
@@ -343,8 +376,11 @@ ${sprite()}
 ${cookieBanner(ctx)}
 ${header()}
 <main id="main">
-${await hero(ctx)}
-${stats()}
+<div class="top">
+${hero()}
+${await videoTestimonials(ctx)}
+</div>
+${await heroReels(ctx)}
 ${form(ctx)}
 ${await cases(ctx)}
 ${await results(ctx)}

@@ -29,7 +29,7 @@ shared/              Código común navegador/servidor (teléfono, perfil, opcio
 src/data/content.mjs Textos de la landing con TODAS las cifras y plazos (también los de los alt), testimonios y FAQ
 src/templates/       Plantillas de la landing (titulares sin cifras y preguntas del formulario), legales y 404
 src/css/             critical.css (va en línea) y main.css (se carga sin bloquear)
-src/js/              Formulario, medición, cookies, CTA fijo, carruseles y cifras en bucle
+src/js/              Formulario, medición, cookies, CTA fijo, bucles y testimonios en vídeo
 assets/              Imágenes, fuente y favicons (originales; el build los optimiza y recorta)
 apps-script/         Code.gs y README para el Sheet y el correo
 docs/meta.md         Píxel, API de conversiones y portfolio de Meta desde cero
@@ -94,26 +94,36 @@ Pensada para el móvil: 9,7 pantallas a 390x844 y el formulario empieza a los
 sin punto final y con una sola tipografía.
 
 1. **Hero:** "Más clientes desde tus redes sociales" en tres líneas fijas, una
-   frase, el botón, la nota y la línea de confianza. Debajo, tres reels: 1,1 M en el centro, +406 mil
-   y 306,9 mil a los lados. Sin altura mínima: las cifras empiezan justo después.
-2. **Cifras:** banda negra en bucle infinito hacia la izquierda con diez cifras
-   confirmadas, cada una centrada. Siempre en movimiento, sin botón de pausa;
-   solo se queda quieta si el móvil tiene activado "reducir movimiento"
-   (entonces se desliza con el dedo).
-3. **Formulario** (`#formulario`): mismas preguntas, opciones, orden y textos.
+   frase, el botón, la nota y la línea de confianza. En escritorio, el texto a
+   la izquierda y los testimonios en vídeo a la derecha.
+2. **Testimonios en vídeo** ("Lo que dicen mis clientes", `VIDEO_TESTIMONIALS`):
+   carrusel con el vídeo del centro grande y el siguiente asomando; se pasa con
+   el dedo o con las flechas. El primero (Diego, de VDN) arranca solo al verse.
+   Ningún navegador deja sonar un vídeo antes de que la persona toque la página,
+   así que arranca sin sonido con "Activar sonido" a la vista, y el primer toque
+   en cualquier parte lo activa. Solo suena uno a la vez, al acabar pasa al
+   siguiente, se para al salir de la pantalla y tiene pantalla completa. Con
+   "reducir movimiento" no arranca solo. Para añadir uno: el .mp4 en
+   `assets/video` (en 720x1280, ver el comentario de `VIDEO_TESTIMONIALS`), el
+   primer fotograma en `assets/img/testimonios` y una línea en
+   `src/data/content.mjs`.
+3. **Tres reels** en abanico: 1,1 M en el centro, 406 mil (VDN) y 752 mil
+   (Javier) a los lados. La banda de cifras ya no sale (las cifras siguen en
+   `STATS` para las historias).
+4. **Formulario** (`#formulario`): mismas preguntas, opciones, orden y textos.
    Al enviar no espera al servidor: la solicitud sale en segundo plano (y se
    guarda en el navegador para reenviarla si no llega), la pantalla de éxito
    sale al momento y WhatsApp se abre a los 0,15 s con el mensaje escrito.
-4. **Casos reales:** VDN Performance y Exoneris en dos tarjetas iguales
+5. **Casos reales:** VDN Performance y Exoneris en dos tarjetas iguales
    (cliente, titular, cifras, la captura real de la cuenta y, de más a menos
    visitas, sus vídeos con las visitas: dos en VDN y, en Javier, cada uno con sus
    estadísticas al lado).
-5. **Más de 20 millones de visitas generadas:** las once capturas de reels, de
+6. **Más de 20 millones de visitas generadas:** las once capturas de reels, de
    más a menos visitas, todas con el mismo recorte y contador.
-6. **¿Te suena? + Así trabajo:** los tres problemas en rojo y cinco pasos
+7. **¿Te suena? + Así trabajo:** los tres problemas en rojo y cinco pasos
    (estudio tu sector, escribo tus guiones, voy a grabar a tu negocio, edito y
    publico y, a todo el ancho, optimización mensual).
-7. **Cuentas y opiniones:** "5,0 en Google" (sin estrellas ni enlace), los
+8. **Cuentas y opiniones:** "5,0 en Google" (sin estrellas ni enlace), los
    perfiles de clientes en bucle hacia la izquierda (empezando por los de más
    seguidores) y las opiniones hacia la derecha (empezando por la primera).
    Están quietos hasta que se ve la sección; se pueden arrastrar con el dedo o
@@ -124,8 +134,8 @@ sin punto final y con una sola tipografía.
    de la ficha de Google (octubre de 2026) más las que ya había; si añades una
    nueva, va a `TESTIMONIALS` en `src/data/content.mjs` y sale también, una por
    historia, en la destacada de Testimonios.
-8. **Soy Aleks** (con tu foto), **preguntas frecuentes** y **cierre**.
-9. **Pie oscuro:** marca, servicios, contacto, legal y "Configurar cookies".
+9. **Soy Aleks** (con tu foto), **preguntas frecuentes** y **cierre**.
+10. **Pie oscuro:** marca, servicios, contacto, legal y "Configurar cookies".
 
 Todos los botones bajan a `#formulario` (también el CTA fijo del móvil). Lo que
 se quitó en el rediseño de octubre de 2026 (está en el historial de git):
@@ -265,10 +275,13 @@ por servidor, foco y Escape), retirada de la analítica con la página abierta,
 decisión sincronizada entre pestañas, oposición que sobrevive a la caducidad
 de la decisión, reintentos con la decisión vigente, sin repeticiones al
 retirar y volver a aceptar, banner que no tapa el CTA del hero, píxel sin
-PageView automáticos, bucles de cifras, cuentas y opiniones (dirección, copia
+PageView automáticos, bucles de cuentas y opiniones (dirección, copia
 oculta a lectores de pantalla y quietos con movimiento reducido), estructura en móvil (formulario antes
-de 2,5 pantallas y página de 10 como mucho a 390x844; CTA, nota y reels del hero
-en el primer pantallazo a 390x844 y 375x667; capturas con el mismo recorte), FAQ con su schema,
+de 2,5 pantallas y página de 12 como mucho a 390x844; CTA y nota en el primer
+pantallazo y más de medio testimonio a la vista; capturas con el mismo recorte),
+testimonios en vídeo (arranque sin sonido, sonido al primer toque, flechas,
+deslizar, pausa, pantalla completa, paso al siguiente al acabar y pausa fuera
+de la pantalla), FAQ con su schema,
 "Leer más" en una ventana, tarjetas de opiniones iguales, bucles que arrancan
 al llegar, se arrastran y vuelven solos a los 5 s, WhatsApp al momento aunque
 el servidor tarde, saltar al formulario, sin JavaScript, movimiento reducido, móvil
@@ -299,8 +312,8 @@ siguientes, 99-100.)
 Primera carga en móvil: 299 KB en 26 peticiones (HTML 19 KB, CSS 4 KB, JS 9 KB
 comprimido y 22 KB sin comprimir, una sola fuente y las imágenes en AVIF). En
 escritorio, 246 KB. Sin aceptar cookies no se carga ni el píxel ni la analítica.
-La banda de cifras se mueve solo con CSS (transform), sin JavaScript en cada
-fotograma. Accesibilidad revisada también con axe-core (WCAG 2.2 AA): sin
+Los testimonios en vídeo pesan 8-13 MB cada uno, pero solo se descarga el que
+se reproduce, poco a poco; el siguiente no se pide hasta que llega al centro. Accesibilidad revisada también con axe-core (WCAG 2.2 AA): sin
 incidencias en la landing, en cada paso del formulario, en el banner ni en las legales.
 
 Falta repetir Lighthouse sobre el despliegue de Vercel: no tengo acceso a tu

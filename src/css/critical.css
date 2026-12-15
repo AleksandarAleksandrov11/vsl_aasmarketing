@@ -1,6 +1,6 @@
 /* ============================================================
    CSS crítico (va en línea en el <head>): tokens, fuentes, base,
-   header, hero, banda de cifras, botones, CTA fijo y banner de cookies.
+   header, hero, testimonios en vídeo, botones, CTA fijo y banner de cookies.
    El resto está en main.css y se carga sin bloquear.
    ============================================================ */
 
@@ -256,8 +256,8 @@ button { cursor: pointer; }
   .hdr .brand-mark { --mark-h: 26px; }
 }
 
-/* Hero: titular grande en mayúsculas, una frase, el botón y debajo los tres
-   reels con más visitas. Sin altura mínima: lo siguiente empieza justo después. */
+/* Hero: titular grande en mayúsculas, una frase y el botón, centrado. Debajo,
+   los testimonios en vídeo y luego los tres reels con más visitas. */
 .hero { position: relative; padding-top: var(--header-h); }
 .hero-copy {
   display: flex;
@@ -356,38 +356,188 @@ button { cursor: pointer; }
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  padding: 28px 0 36px;
+  padding: 20px var(--gutter) 44px;
 }
-.hero .rc-main { position: relative; z-index: 2; flex: none; width: 48%; max-width: 250px; }
-.hero .rc-main .rc-img { box-shadow: var(--shadow-l); }
-.hero .rc-side { flex: none; width: 35%; max-width: 190px; margin-bottom: 16px; }
-.hero .rc-side:first-child { margin-right: -7%; transform: rotate(-5deg); }
-.hero .rc-side:last-child { margin-left: -7%; transform: rotate(5deg); }
-.hero .rc-side .rc-views { left: 10px; bottom: 8px; font-size: 0.875rem; }
+.hero-visual .rc-main { position: relative; z-index: 2; flex: none; width: 48%; max-width: 250px; }
+.hero-visual .rc-main .rc-img { box-shadow: var(--shadow-l); }
+.hero-visual .rc-side { flex: none; width: 35%; max-width: 190px; margin-bottom: 16px; }
+.hero-visual .rc-side:first-child { margin-right: -7%; transform: rotate(-5deg); }
+.hero-visual .rc-side:last-child { margin-left: -7%; transform: rotate(5deg); }
+.hero-visual .rc-side .rc-views { left: 10px; bottom: 8px; font-size: 0.875rem; }
 @media (min-width: 640px) {
   .hero-copy { padding-top: 48px; }
   .hero-cta { width: auto; }
 }
+/* En escritorio, el texto a la izquierda y los vídeos a la derecha. */
 @media (min-width: 1024px) {
-  .hero-grid {
+  .top {
     display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    gap: 40px;
-    min-height: min(calc(100svh - var(--header-h)), 820px);
+    max-width: calc(var(--maxw) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-top: var(--header-h);
+    min-height: min(100svh, 900px);
   }
-  .hero-copy { align-items: flex-start; padding-block: 48px; text-align: left; }
+  .hero { padding-top: 0; }
+  .hero-copy { align-items: flex-start; padding-block: 40px; text-align: left; }
   .hero-title { font-size: min(5.2vw, 4.5rem); }
   .trust { justify-content: flex-start; }
   .hero-sub { margin-top: 22px; }
   .hero-cta { margin-top: 32px; }
-  .hero-visual { padding: 48px 0; }
-  .hero .rc-main { max-width: 300px; }
-  .hero .rc-side { max-width: 230px; }
+  .hero-visual { padding: 28px 0 72px; }
+  .hero-visual .rc-main { max-width: 300px; }
+  .hero-visual .rc-side { max-width: 230px; }
   .rc-img { border-radius: 22px; }
 }
 
-/* Bucles infinitos (cifras, cuentas y opiniones): las dos copias se desplazan
+/* Testimonios en vídeo: el del centro grande y el siguiente asomando. Se pasa
+   con el dedo (scroll-snap) o con las flechas. */
+.tv { padding-top: 26px; }
+.tv-title {
+  margin-bottom: -2px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink-mute);
+}
+.tv-track {
+  --tv-w: min(64vw, 290px);
+  display: flex;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 16px calc(50% - var(--tv-w) / 2) 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  position: relative;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+.tv-track::-webkit-scrollbar { display: none; }
+.tv-slide {
+  flex: none;
+  width: var(--tv-w);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  transform: scale(0.9);
+  opacity: 0.55;
+  transition: transform 0.35s var(--ease), opacity 0.35s var(--ease);
+}
+.tv-slide.is-active { transform: none; opacity: 1; }
+.tv-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  background: #1a1a1c;
+  /* Sombra corta: el carrusel recorta lo que sale de él. */
+  box-shadow: 0 12px 28px -10px rgba(16, 16, 18, 0.35);
+}
+.tv-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tv-slide figcaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 12px;
+  text-align: center;
+  line-height: 1.3;
+}
+.tv-slide figcaption b { font-size: 1rem; font-weight: 800; }
+.tv-slide figcaption span { font-size: 0.8125rem; font-weight: 600; color: var(--ink-mute); }
+/* Controles: toda la imagen es un botón (reproducir, activar sonido o pausar);
+   arriba, sonido y pantalla completa, para no tapar los subtítulos. */
+.tv-big {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tv-big svg {
+  box-sizing: content-box;
+  padding: 19px 17px 19px 21px;
+  border-radius: 50%;
+  background: rgba(12, 12, 13, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.tv-slide.is-playing .tv-big svg { opacity: 0; transform: scale(0.8); }
+.tv-ctrl {
+  position: absolute;
+  inset: 12px 12px auto;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.tv-slide:not(.is-active) .tv-ctrl, .tv-slide:not(.is-active) .tv-bar { visibility: hidden; }
+.tv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgba(12, 12, 13, 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.tv-btn svg { flex: none; }
+.tv-sound .i-on, .tv-slide.is-sound .tv-sound .i-off, .tv-slide.is-sound .tv-sound-txt { display: none; }
+.tv-slide.is-sound .tv-sound .i-on { display: block; }
+.tv-bar { position: absolute; inset: auto 0 0; height: 4px; background: rgba(255, 255, 255, 0.25); }
+.tv-bar span { display: block; width: 100%; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+.tv-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 4px; }
+.tv-arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.tv-arrow:disabled { opacity: 0.35; cursor: default; }
+.tv-dots { display: flex; gap: 6px; }
+.tv-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); transition: width 0.25s var(--ease), background 0.25s; }
+.tv-dots .on { width: 20px; border-radius: 4px; background: var(--ink); }
+/* En pantalla completa, el vídeo entero y con los controles del navegador. */
+.tv-media video:fullscreen { object-fit: contain; background: #000; }
+@media (min-width: 1024px) {
+  .tv { min-width: 0; padding-block: 24px; }
+  .tv-track {
+    --tv-w: min(300px, 26vw, calc((100svh - 260px) * 9 / 16));
+    gap: 18px;
+    /* El de al lado se funde en el borde de la columna en vez de cortarse en seco. */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  }
+}
+
+/* Bucles infinitos (cuentas y opiniones): las dos copias se desplazan
    su propio ancho a la vez, así que el bucle no tiene corte. */
 .mq { display: flex; overflow: hidden; }
 .mq-track { flex: none; display: flex; animation: mq var(--mq-time, 70s) linear infinite; }
@@ -396,61 +546,6 @@ button { cursor: pointer; }
 .mq.is-js .mq-track { animation: none; will-change: transform; }
 @keyframes mq {
   to { transform: translateX(-100%); }
-}
-
-/* Banda de cifras: siempre en movimiento hacia la izquierda, cada cifra centrada */
-.band {
-  position: relative;
-  background: var(--inv-bg);
-  color: var(--inv-ink);
-  overflow: hidden;
-}
-.band .mq-track { align-items: stretch; padding-block: 20px; }
-.mq-item {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding-inline: 26px;
-  border-right: 1px solid var(--inv-line);
-  text-align: center;
-}
-.mq-item b {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 1.875rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-}
-.mq-item b svg { width: 22px; height: 22px; }
-.mq-item span {
-  max-width: 17ch;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--inv-soft);
-}
-/* Fundido en los bordes: las cifras entran y salen suaves. */
-.band::before, .band::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  z-index: 1;
-  width: 24px;
-  background: linear-gradient(to right, var(--inv-bg), rgba(12, 12, 13, 0));
-  pointer-events: none;
-}
-.band::after { inset: 0 0 0 auto; background: linear-gradient(to left, var(--inv-bg), rgba(12, 12, 13, 0)); }
-@media (min-width: 1024px) {
-  .band .mq-track { padding-block: 28px; }
-  .mq-item { padding-inline: 34px; }
-  .mq-item b { font-size: 2.375rem; }
-  .mq-item span { font-size: 0.875rem; }
 }
 
 /* CTA fijo en móvil */
@@ -574,6 +669,7 @@ button { cursor: pointer; }
   .mq::-webkit-scrollbar { display: none; }
   .mq-track { animation: none !important; }
   .mq-track[aria-hidden] { display: none !important; }
+  .tv-track { scroll-behavior: auto; }
 }
 
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }

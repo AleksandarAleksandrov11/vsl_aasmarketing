@@ -7,6 +7,7 @@ import { initAnalytics } from './analytics.js';
 import { track, initTracking } from './track.js';
 import { initForm } from './form.js';
 import { initLoops, initTestimonials } from './media.js';
+import { initVideoTestimonials } from './videos.js';
 
 loadDeferredCss();
 captureAttribution();
@@ -21,3 +22,4 @@ initSticky();
 initForm();
 initLoops();
 initTestimonials();
+initVideoTestimonials();

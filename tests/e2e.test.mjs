@@ -234,13 +234,15 @@ test('móvil (WebKit, Instagram): primer pantallazo, enlaces y CTA fijo', { skip
       assert.equal(href, '#formulario');
       assert.equal(text, 'Quiero mi plan');
     }
-    // No hay vídeo de ventas ni autoplay.
-    assert.equal(await page.locator('video').count(), 0);
+    // Los únicos vídeos son los testimonios: en línea (no a pantalla completa en
+    // iPhone), sin sonido de entrada y sin controles del navegador.
+    assert.equal(await page.locator('video').count(), await page.locator('.tv video[playsinline][muted]:not([controls])').count());
+    assert.ok(await page.locator('.tv video').count() >= 2);
 
     // CTA fijo: oculto arriba, visible al pasar el hero, oculto con el formulario a la vista.
     const sticky = () => page.evaluate(() => document.documentElement.classList.contains('has-sticky'));
     assert.equal(await sticky(), false);
-    // Pasado el formulario (que ahora va justo después de las cifras).
+    // Pasado el formulario.
     await page.evaluate(() => window.scrollTo(0, document.getElementById('casos').offsetTop + 200));
     await page.waitForTimeout(500);
     assert.equal(await sticky(), true);
@@ -549,7 +551,7 @@ test('CLS con fuentes lentas y banner (Chromium a 390 px)', { skip, timeout: 600
 
 // ---------- Estructura de la página en móvil (rediseño): formulario arriba, página corta, hero sin hueco
 
-test('móvil: formulario antes de 2,5 pantallas, página de 11 pantallas como mucho y reels del hero a la vista', { skip, timeout: 60000 }, async () => {
+test('móvil: formulario antes de 2,5 pantallas, página de 12 pantallas como mucho y testimonio a la vista', { skip, timeout: 60000 }, async () => {
   // 390x844 (iPhone con Safari) y 375x667 (iPhone SE), con el user agent de Instagram.
   for (const viewport of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
     const { browser, page, log } = await open(pw.webkit, { ...MOBILE, viewport });
@@ -564,23 +566,22 @@ test('móvil: formulario antes de 2,5 pantallas, página de 11 pantallas como mu
           form: box('#formulario').top,
           cta: box('[data-hero-cta]'),
           note: box('.hero-note'),
-          reels: box('.hero-visual'),
-          main: box('.hero-visual .rc-main'),
-          band: box('.band').top,
-          heroEnd: box('.hero').bottom,
+          video: box('.tv-slide.is-active .tv-media'),
+          reels: box('.hero-reels'),
         };
       });
       const H = viewport.height;
       const where = `${viewport.width}x${H}`;
       if (H === 844) {
         assert.ok(m.form < 2.5 * H, `${where}: el formulario empieza en ${m.form} (más de 2,5 pantallas)`);
-        assert.ok(m.height <= 11 * H, `${where}: la página mide ${(m.height / H).toFixed(2)} pantallas`);
+        assert.ok(m.height <= 12 * H, `${where}: la página mide ${(m.height / H).toFixed(2)} pantallas`);
+        // Más de la mitad del primer testimonio en el primer pantallazo (arranca solo al verse).
+        assert.ok(H - m.video.top > (m.video.bottom - m.video.top) / 2, `${where}: el testimonio empieza en ${m.video.top}`);
       }
-      // CTA y nota enteros en el primer pantallazo, y la parte de arriba de los reels también.
+      // CTA y nota enteros en el primer pantallazo y, en este orden: hero,
+      // testimonios en vídeo, los tres reels y el formulario.
       assert.ok(m.cta.bottom <= H && m.note.bottom <= H, `${where}: CTA o nota fuera del primer pantallazo`);
-      assert.ok(m.main.top < H - 40, `${where}: los reels del hero empiezan en ${m.main.top}`);
-      // Sin hueco: las cifras empiezan donde acaba el hero.
-      assert.ok(Math.abs(m.band - m.heroEnd) < 1, `${where}: hueco entre el hero y las cifras`);
+      assert.ok(m.note.bottom < m.video.top && m.video.bottom < m.reels.top && m.reels.bottom <= m.form, `${where}: orden del principio de la página`);
       // Todas las capturas de reels con el mismo recorte 4:5.
       const ratios = await page.$$eval('.rc-img img', (imgs) => imgs.map((i) => Number(i.getAttribute('width')) / Number(i.getAttribute('height'))));
       assert.ok(ratios.length >= 14 && ratios.every((r) => Math.abs(r - 0.8) < 0.01), `recortes distintos: ${ratios}`);
@@ -775,7 +776,7 @@ test('cookies: rechazar se recuerda, configurar activa y desactivar revoca', { s
   }
 });
 
-test('componentes: bucles de cifras, cuentas y opiniones, FAQ con schema, "Leer más" y saltar al formulario', { skip, timeout: 90000 }, async () => {
+test('componentes: bucles de cuentas y opiniones, FAQ con schema, "Leer más" y saltar al formulario', { skip, timeout: 90000 }, async () => {
   const { browser, page, log } = await open(pw.chromium, DESKTOP);
   try {
     // Saltar al formulario: primer elemento con Tab.
@@ -792,9 +793,8 @@ test('componentes: bucles de cifras, cuentas y opiniones, FAQ con schema, "Leer 
     assert.ok(Math.abs(top) < 120, `el formulario queda arriba (${top})`);
     // Bucles. Sin botón de pausa ni flechas; la copia que cierra el bucle no se
     // lee dos veces ni mete botones en el orden del tabulador.
-    assert.equal(await page.locator('video').count(), 0);
     assert.equal(await page.locator('[data-marquee-toggle], .car-nav, [data-carousel]').count(), 0);
-    for (const sel of ['.band', '.loop-accounts', '.loop-reviews']) {
+    for (const sel of ['.loop-accounts', '.loop-reviews']) {
       assert.equal(await page.locator(`${sel} .mq-track`).nth(1).getAttribute('aria-hidden'), 'true', sel);
     }
     assert.equal(await page.locator('.mq-track[aria-hidden] button:not([tabindex="-1"])').count(), 0);
@@ -813,13 +813,12 @@ test('componentes: bucles de cifras, cuentas y opiniones, FAQ con schema, "Leer 
     assert.ok(Math.abs((await firstLeft('.loop-accounts', '.acc')) - 32) < 2, 'no empieza por la cuenta con más seguidores');
     assert.ok(Math.abs((await firstLeft('.loop-reviews', '.tcard')) - 32) < 2, 'no empieza por la primera opinión');
     assert.match(await page.locator('.loop-accounts .acc img').first().getAttribute('alt'), /Alex Zsurzs.*59,1 mil/);
-    // Al llegar, se mueven solos: cifras y cuentas a la izquierda, opiniones a la derecha.
+    // Al llegar, se mueven solos: cuentas a la izquierda, opiniones a la derecha.
     await page.locator('#opiniones').evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await page.mouse.move(5, 5); // sin el ratón encima
     await page.waitForTimeout(1300);
-    const x0 = { band: await x('.band'), acc: await x('.loop-accounts'), rev: await x('.loop-reviews') };
+    const x0 = { acc: await x('.loop-accounts'), rev: await x('.loop-reviews') };
     await page.waitForTimeout(700);
-    assert.ok((await x('.band')) < x0.band, 'las cifras no van a la izquierda');
     assert.ok((await x('.loop-accounts')) < x0.acc, 'las cuentas no van a la izquierda');
     assert.ok((await x('.loop-reviews')) > x0.rev, 'las opiniones no van a la derecha');
     // Todas las opiniones miden lo mismo.
@@ -867,19 +866,79 @@ test('componentes: bucles de cifras, cuentas y opiniones, FAQ con schema, "Leer 
   }
 });
 
+test('testimonios en vídeo: arranca solo, el primer toque activa el sonido, flechas, pantalla completa y se para al salir', { skip, timeout: 60000 }, async () => {
+  // Chromium con la política de reproducción automática de los navegadores de
+  // verdad: sin sonido hasta que la persona toca la página.
+  for (const [where, opts] of [['390', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['1440', DESKTOP]]) {
+    const browser = await pw.chromium.launch({ args: ['--autoplay-policy=document-user-activation-required'] });
+    try {
+      const page = await (await browser.newContext({ ...opts, locale: 'es-ES' })).newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(base, { waitUntil: 'load' });
+      const state = () => page.$$eval('.tv video', (vs) => vs.map((v) => `${v.paused ? 'P' : '>'}${v.muted ? 'M' : 'S'}`).join(' '));
+      const waitState = async (want, msg) => {
+        let got = '';
+        for (let i = 0; i < 30 && got !== want; i++) { got = await state(); if (got !== want) await page.waitForTimeout(150); }
+        assert.equal(got, want, `${where}: ${msg}`);
+      };
+      // Al entrar: el primero en marcha sin sonido (el navegador no deja otra cosa), con el botón a la vista.
+      await waitState('>M PM', 'el primero no arranca solo');
+      assert.equal(await page.isVisible('.tv-slide.is-active [data-tv-sound] .tv-sound-txt'), true);
+      assert.equal(await page.isDisabled('[data-tv-prev]'), true);
+      // El primer toque en la página (aquí, en el titular) activa el sonido.
+      await page.click('h1');
+      await waitState('>S PM', 'el primer toque no activa el sonido');
+      // Flecha: pasa al siguiente, que suena; el anterior se para.
+      await page.click('[data-tv-next]');
+      await waitState('PS >S', 'la flecha no pasa al siguiente');
+      assert.equal(await page.locator('.tv-slide').nth(1).evaluate((el) => el.classList.contains('is-active')), true);
+      assert.equal(await page.isDisabled('[data-tv-next]'), true);
+      // Tocar el vídeo que suena lo pausa; volver a tocarlo lo reproduce.
+      await page.locator('.tv-slide.is-active [data-tv-toggle]').click();
+      await waitState('PS PS', 'tocar el vídeo no lo pausa');
+      await page.locator('.tv-slide.is-active [data-tv-toggle]').click();
+      await waitState('PS >S', 'tocar el vídeo no lo reproduce');
+      // Pantalla completa con los controles del navegador; al salir, sin controles.
+      await page.locator('.tv-slide.is-active [data-tv-full]').click();
+      await page.waitForFunction(() => document.fullscreenElement?.tagName === 'VIDEO');
+      assert.equal(await page.evaluate(() => document.fullscreenElement.controls), true);
+      await page.evaluate(() => document.exitFullscreen());
+      await page.waitForFunction(() => !document.fullscreenElement && [...document.querySelectorAll('.tv video')].every((v) => !v.controls));
+      // Fuera de la pantalla se para; al volver sigue.
+      await page.evaluate(() => scrollTo(0, document.getElementById('formulario').offsetTop));
+      await waitState('PS PS', 'sigue sonando fuera de la pantalla');
+      await page.evaluate(() => scrollTo(0, 0));
+      await waitState('PS >S', 'no sigue al volver');
+      // Deslizar: el de al lado pasa al centro y arranca (con el sonido ya activado).
+      await page.locator('[data-tv]').evaluate((t) => t.scrollTo({ left: 0, behavior: 'instant' }));
+      await waitState('>S PS', 'al deslizar no cambia de vídeo');
+      // Al acabar un vídeo pasa al siguiente.
+      await page.locator('.tv video').first().evaluate((v) => { v.currentTime = v.duration - 0.3; });
+      await waitState('PS >S', 'al acabar no pasa al siguiente');
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  }
+});
+
 test('sin JavaScript, con movimiento reducido, en horizontal y en las páginas legales', { skip, timeout: 90000 }, async () => {
   // Sin JS: se lee todo con estilos (main.css por <noscript>) y el formulario avisa.
   let ctx = await open(pw.chromium, { ...DESKTOP, javaScriptEnabled: false });
-  assert.equal(await ctx.page.locator('.mq-track').first().evaluate((el) => getComputedStyle(el).display), 'flex');
+  assert.equal(await ctx.page.locator('.loop-reviews .mq-track').first().evaluate((el) => getComputedStyle(el).display), 'flex');
   assert.equal(await ctx.page.isVisible('#ck'), false);
   assert.match(await ctx.page.textContent('[data-form]'), /activar JavaScript/);
   await ctx.browser.close();
-  // Movimiento reducido: sin animaciones y las cifras quietas (se deslizan con el dedo).
+  // Movimiento reducido: sin animaciones, los bucles quietos (se deslizan con el
+  // dedo) y los testimonios en vídeo no arrancan solos.
   ctx = await open(pw.webkit, { ...MOBILE, reducedMotion: 'reduce' });
   const dur = await ctx.page.locator('.btn').first().evaluate((el) => getComputedStyle(el).transitionDuration);
   assert.ok(parseFloat(dur) < 0.01, dur);
   assert.equal(await ctx.page.locator('.mq-track').first().evaluate((el) => getComputedStyle(el).animationName), 'none');
   assert.equal(await ctx.page.isVisible('.mq-track[aria-hidden]'), false);
+  await ctx.page.waitForTimeout(800);
+  assert.equal(await ctx.page.evaluate(() => [...document.querySelectorAll('.tv video')].every((v) => v.paused)), true);
   await ctx.browser.close();
   // Móvil en horizontal: sin scroll lateral.
   ctx = await open(pw.webkit, { ...MOBILE, viewport: { width: 844, height: 390 } });
