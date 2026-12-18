@@ -98,7 +98,8 @@ sin punto final y con una sola tipografía.
    la izquierda y los testimonios en vídeo a la derecha.
 2. **Testimonios en vídeo** ("Lo que dicen mis clientes", `VIDEO_TESTIMONIALS`):
    carrusel con el vídeo del centro grande y el siguiente asomando; se pasa con
-   el dedo o con las flechas. El primero (Diego, de VDN) arranca solo al verse.
+   el dedo o con las flechas. Orden: Diego (VDN), Javier Núñez (Exoneris) y Ana,
+   cada uno con su frase de resultado debajo. El primero arranca solo al verse.
    Ningún navegador deja sonar un vídeo antes de que la persona toque la página,
    así que arranca sin sonido con "Activar sonido" a la vista, y el primer toque
    en cualquier parte lo activa. Solo suena uno a la vez, al acabar pasa al
@@ -110,11 +111,18 @@ sin punto final y con una sola tipografía.
 3. **Tres reels** en abanico: 1,1 M en el centro, 406 mil (VDN) y 752 mil
    (Javier) a los lados. La banda de cifras ya no sale (las cifras siguen en
    `STATS` para las historias).
-4. **Formulario** (`#formulario`): mismas preguntas, opciones, orden y textos.
-   Al enviar no espera al servidor: la solicitud sale en segundo plano (y se
+4. **Formulario** (`#formulario`) en 2 pantallas ("1 de 2" / "2 de 2"):
+   nombre y WhatsApp (+34 por defecto, teclado numérico); después "Tu Instagram
+   o web" y "¿Cuánto podrías invertir al mes?". Botón "Enviar y abrir WhatsApp" y
+   debajo "Te respondo yo personalmente en menos de 24 h. Sin llamadas.". Las
+   preguntas "¿Qué necesitas?" y "Tipo de negocio" ya no están: `servicio`,
+   `sector` y `sector_otro` se envían vacíos para que las columnas Necesita y
+   Negocio del Sheet no se muevan. `utm_content` no tiene columna en el Sheet,
+   así que no se guarda. Al enviar no espera al servidor: la solicitud sale en segundo plano (y se
    guarda en el navegador para reenviarla si no llega), la pantalla de éxito
    sale al momento y WhatsApp se abre a los 0,15 s con el mensaje escrito.
-5. **Casos reales:** VDN Performance y Exoneris en dos tarjetas iguales
+5. **Casos reales:** VDN Performance y Exoneris en dos tarjetas iguales, y
+   VytalGroup (Javier Ruiz) en una más corta con su perfil
    (cliente, titular, cifras, la captura real de la cuenta y, de más a menos
    visitas, sus vídeos con las visitas: dos en VDN y, en Javier, cada uno con sus
    estadísticas al lado).
@@ -123,11 +131,12 @@ sin punto final y con una sola tipografía.
 7. **¿Te suena? + Así trabajo:** los tres problemas en rojo y cinco pasos
    (estudio tu sector, escribo tus guiones, voy a grabar a tu negocio, edito y
    publico y, a todo el ancho, optimización mensual).
-8. **Cuentas y opiniones:** "5,0 en Google" (sin estrellas ni enlace), los
-   perfiles de clientes en bucle hacia la izquierda (empezando por los de más
-   seguidores) y las opiniones hacia la derecha (empezando por la primera).
-   Están quietos hasta que se ve la sección; se pueden arrastrar con el dedo o
-   con el ratón y vuelven a moverse solos 5 s después. Todas las opiniones miden lo mismo: las largas se cortan con "Leer
+8. **Cuentas y opiniones** ("Más de 40 negocios confían en mí"): "5,0 en
+   Google" (sin estrellas ni enlace) y los perfiles de clientes en bucle hacia
+   la izquierda (empezando por los de más seguidores; quietos hasta que se ve la
+   sección, se arrastran y vuelven a moverse solos 5 s después). Las opiniones
+   van en una fila que se desliza con el dedo o con flechas, cada una una sola
+   vez (sin bucle, para que no se vean repetidas). Todas las opiniones miden lo mismo: las largas se cortan con "Leer
    más", que abre la opinión entera en una ventana. Fuera las opiniones de
    "Adriana Aleksandrova" y la de Maram Psicología (no quiere que salga su
    nombre). La de "Aleks Nikolaev Antonov" se queda. Son 30 opiniones: las
@@ -268,14 +277,14 @@ Chromium (1440 px): primer pantallazo, enlaces antes del formulario, CTA fijo,
 banner, formulario completo (también con "Otro" y solo con teclado), éxito
 aunque `/api/lead` falle, tarde o no haya red, reintento en la siguiente visita,
 texto de WhatsApp, consentimiento y `event_id` compartidos, CLS con fuentes
-lentas, validaciones de cada paso y prefijos (también con el idioma es-MX),
+lentas, validaciones de cada pantalla y prefijos (+34 también con el idioma es-MX),
 borrador al recargar, doble clic, mínimo de 3 s, Contact una sola vez, flujo
 completo de "Configurar cookies" (botones del panel, oposición a la medición
 por servidor, foco y Escape), retirada de la analítica con la página abierta,
 decisión sincronizada entre pestañas, oposición que sobrevive a la caducidad
 de la decisión, reintentos con la decisión vigente, sin repeticiones al
 retirar y volver a aceptar, banner que no tapa el CTA del hero, píxel sin
-PageView automáticos, bucles de cuentas y opiniones (dirección, copia
+PageView automáticos, opiniones sin repetir y con flechas, bucle de cuentas (dirección, copia
 oculta a lectores de pantalla y quietos con movimiento reducido), estructura en móvil (formulario antes
 de 2,5 pantallas y página de 12 como mucho a 390x844; CTA y nota en el primer
 pantallazo y más de medio testimonio a la vista; capturas con el mismo recorte),
@@ -312,8 +321,9 @@ siguientes, 99-100.)
 Primera carga en móvil: 299 KB en 26 peticiones (HTML 19 KB, CSS 4 KB, JS 9 KB
 comprimido y 22 KB sin comprimir, una sola fuente y las imágenes en AVIF). En
 escritorio, 246 KB. Sin aceptar cookies no se carga ni el píxel ni la analítica.
-Los testimonios en vídeo pesan 8-13 MB cada uno, pero solo se descarga el que
-se reproduce, poco a poco; el siguiente no se pide hasta que llega al centro. Accesibilidad revisada también con axe-core (WCAG 2.2 AA): sin
+Los testimonios en vídeo (720x1280) pesan 5-8 MB cada uno y llevan
+`preload="none"` con su primer fotograma de póster: solo se descarga el que se
+reproduce, poco a poco; el siguiente no se pide hasta que llega al centro. Accesibilidad revisada también con axe-core (WCAG 2.2 AA): sin
 incidencias en la landing, en cada paso del formulario, en el banner ni en las legales.
 
 Falta repetir Lighthouse sobre el despliegue de Vercel: no tengo acceso a tu
@@ -432,7 +442,8 @@ la página publicada). Búscalos con `grep -rn "PENDIENTE\|REVISAR" src docs .en
   dos reels suman más de 1,2 millones de visitas y más de 978 mil personas los
   vieron ("¿De quién es esta casa?", 752 mil y 5.076 seguidores nuevos; "¿Dónde
   comprar pisos baratos?", 498 mil y 5.411 seguidores nuevos), y la cuenta tiene
-  11,3 mil seguidores. El titular dice "+10.000 seguidores nuevos" (suman 10.487).
+  ahora 12,2 mil seguidores (captura sacada de su testimonio en vídeo). El
+  titular dice "De 0 a casi 12.000 seguidores en su primer mes".
 - **Perfil del formulario:** acepta @usuario, usuario o una URL de Instagram,
   TikTok o web. Si alguien escribe otra cosa (por ejemplo, el nombre del
   negocio o "no tengo"), se guarda tal cual en lugar de bloquear el envío.

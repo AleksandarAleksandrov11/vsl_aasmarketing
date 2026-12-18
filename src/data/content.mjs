@@ -88,7 +88,7 @@ export const HERO = {
   title: ['Más clientes', 'desde tus', 'redes sociales'],
   sub: 'Para negocios nuevos o que ya tienen clientes y quieren que las redes les traigan más.',
   note: 'Te lo mando por WhatsApp en menos de 24 horas. Sin llamadas.',
-  trust: [RATING, '+30 cuentas', '+20 M de visitas'], // la primera lleva la estrella
+  trust: [RATING, '+40 negocios', '+20 M de visitas'], // la primera lleva la estrella
   // Tres reels de clientes distintos: el del centro, el de más visitas.
   cards: ['406 mil', '1,1 M', '752 mil'].map((v) => RESULTS.find((r) => r.views === v)),
 };
@@ -96,19 +96,21 @@ export const HERO = {
 // Testimonios en vídeo (carrusel debajo del hero). El primero arranca solo al
 // entrar. Para añadir otro: deja el .mp4 en assets/video y el primer fotograma en
 // assets/img/testimonios, y añade una línea aquí (en el orden en que se ven).
-// Vídeos en 720x1280 (H.264 + AAC, "faststart"); el original de 100 MB no sirve.
+// Vídeos en 720x1280 (H.264 a ~1,5 Mbps + AAC, "faststart"); el original de 100 MB no sirve.
+// Debajo de cada vídeo: quién es y su resultado en una línea (`result`).
 export const VIDEO_TESTIMONIALS = [
-  { name: 'Diego', business: 'VDN Performance', sector: 'Reprogramaciones de coches en Madrid', video: 'video/testimonio-diego-vdn.mp4', poster: 'img/testimonios/diego-vdn.jpg' },
-  { name: 'Ana Tello', business: 'Tatuadora en Málaga', video: 'video/testimonio-ana-tello.mp4', poster: 'img/testimonios/ana-tello.jpg' },
+  { name: 'Diego', business: 'VDN Performance', result: '+5.000 interesados y unos 30 clientes al mes con 900 € en anuncios', video: 'video/testimonio-diego-vdn.mp4', poster: 'img/testimonios/diego-vdn.jpg' },
+  { name: 'Javier Núñez', business: 'Exoneris', result: 'De 0 a casi 12.000 seguidores en un mes', video: 'video/testimonio-javier-nunez.mp4', poster: 'img/testimonios/javier-nunez.jpg' },
+  { name: 'Ana', business: 'tatuadora en Málaga', result: '+3 millones de visualizaciones', video: 'video/testimonio-ana-tello.mp4', poster: 'img/testimonios/ana-tello.jpg' },
 ];
 
 // Cifras confirmadas (web, casos y capturas). Ya no salen en la landing: las usan
 // las historias de Instagram (historias/generar.mjs).
 export const STATS = [
   { value: '+20 M', label: 'visitas en vídeos de clientes' },
-  { value: '+5.000', label: 'leads con Meta Ads en 3 meses' },
+  { value: '+5.000', label: 'interesados con Meta Ads' },
   { value: '1,1 M', label: 'visitas en un solo reel' },
-  { value: '+30', label: 'cuentas gestionadas' },
+  { value: '+40', label: 'negocios' },
   { value: '+2,5 M', label: 'visitas en menos de 2 meses' },
   { value: '+500', label: 'vídeos editados' },
   { value: '+5.000', label: 'seguidores nuevos con un solo vídeo' },
@@ -125,7 +127,7 @@ export const PAINS = [
 // Titulares con cifras (los demás titulares de sección están en la plantilla).
 export const HEADLINES = {
   results: 'Más de 20 millones de visitas generadas',
-  accounts: 'Más de 30 cuentas confían en nosotros',
+  accounts: 'Más de 40 negocios confían en mí',
 };
 
 export const VDN = {
@@ -133,8 +135,10 @@ export const VDN = {
   client: 'VDN Performance',
   sector: 'Reprogramaciones de coches en Madrid',
   logo: 'img/cases/vdn-logo.webp',
+  // Las mismas cifras que Diego da en su testimonio en vídeo.
   kpis: [
-    { value: '+5.000', label: 'leads con Meta Ads en 3 meses' },
+    { value: '+5.000', label: 'interesados con Meta Ads' },
+    { value: '~30', label: 'clientes nuevos al mes' },
     { value: '+5.000', label: 'seguidores entre todas las plataformas' },
   ],
   account: [
@@ -149,47 +153,63 @@ export const VDN = {
 // "¿De quién es esta casa?" (752.719 reproducciones, 586.084 espectadores, 5.076
 // seguidores nuevos) y "¿Dónde comprar pisos baratos?" (498.694 reproducciones,
 // 392.396 espectadores, 5.411 seguidores nuevos). Entre los dos: 1.251.413
-// reproducciones, 978.480 espectadores y 10.487 seguidores nuevos. La cuenta tiene
-// 11,3 mil seguidores con 31 publicaciones. Las interacciones (7.475 me gusta, 742
+// reproducciones, 978.480 espectadores y 10.487 seguidores nuevos. La cuenta tenía
+// 11,3 mil seguidores con 31 publicaciones (7 de diciembre); en el testimonio en vídeo (diciembre de
+// 2026), 12,2 mil con 32: de 0 a casi 12.000 en su primer mes. Las interacciones (7.475 me gusta, 742
 // comentarios) son de la captura del 4 de noviembre y solo salen en las historias.
 export const EXONERIS = {
-  title: '2 vídeos: +10.000 seguidores nuevos',
+  title: 'De 0 a casi 12.000 seguidores en su primer mes',
   client: 'Javier Núñez',
   sector: 'Exoneris Consulting, subastas y NPL',
   // La foto de su perfil, recortada de la captura.
   avatar: { src: 'img/cases/exoneris-perfil.jpg', crop: { left: 48, top: 26, width: 256, height: 256 } },
   kpis: [
-    { value: '+1,2 M', label: 'visitas' },
+    { value: '12,2 mil', label: 'seguidores en la cuenta' },
+    { value: '+1,2 M', label: 'visitas con 2 vídeos' },
     { value: '+978 mil', label: 'personas los vieron' },
-    { value: '11,3 mil', label: 'seguidores en la cuenta' },
   ],
   reels: EXONERIS_REELS,
   videos: EXONERIS_REELS,
-  account: [{ src: 'img/cases/exoneris-perfil.jpg', crop: { left: 0, top: 0, width: 1206, height: 300 }, alt: 'Perfil de Instagram de Javier Núñez (Subastas y NPL) con 31 publicaciones y 11,3 mil seguidores' }],
+  // Su perfil con 12,2 mil seguidores (la tarjeta que sale en su testimonio en vídeo).
+  account: [{ src: 'img/accounts/javier-nunez-exoneris.webp', alt: 'Perfil de Instagram de Javier Núñez (Subastas y NPL) con 32 publicaciones y 12,2 mil seguidores' }],
   // Estadísticas de cada reel, en el mismo orden que EXONERIS_REELS.
   stats: [
     { src: 'img/cases/exoneris-estadisticas-casa.jpg', alt: 'Estadísticas del reel sobre de quién es una casa abandonada: 752.719 reproducciones, 586.084 espectadores, 16 segundos de tiempo medio de reproducción y 5.076 seguidores nuevos' },
     { src: 'img/cases/exoneris-estadisticas-pisos.jpg', alt: 'Estadísticas del reel sobre dónde comprar pisos baratos: 498.694 reproducciones, 392.396 espectadores, 15 segundos de tiempo medio de reproducción y 5.411 seguidores nuevos' },
   ],
   // Solo en las historias destacadas: el perfil (nombre y cifras, sin la biografía).
-  profile: { src: 'img/cases/exoneris-perfil.jpg', crop: { left: 0, top: 0, width: 1206, height: 300 }, alt: 'Perfil de Instagram de Javier Núñez (Subastas y NPL) con 31 publicaciones y 11,3 mil seguidores' },
+  profile: { src: 'img/accounts/javier-nunez-exoneris.webp', alt: 'Perfil de Instagram de Javier Núñez (Subastas y NPL) con 32 publicaciones y 12,2 mil seguidores' },
   engagement: { src: 'img/cases/exoneris-interacciones-casa.jpg', alt: 'Interacciones del reel sobre de quién es una casa abandonada: 7.475 me gusta, 742 comentarios, 210 republicaciones y 3.929 veces compartido' },
+};
+
+// Caso de Javier Ruiz (VytalGroup): cliente, titular, cifras y su perfil (la misma
+// captura que en "Más de 40 negocios confían en mí"). Sin vídeos ni estadísticas.
+export const VYTALGROUP = {
+  title: '450 € en anuncios el primer mes y más de 45.000 € vendidos en equipos médicos',
+  client: 'VytalGroup',
+  sector: 'Javier Ruiz, fisio y equipos médicos',
+  avatar: { src: 'img/accounts/javier-ruiz-vytalgroup.webp', crop: { left: 38, top: 28, width: 218, height: 218 } },
+  account: [{ src: 'img/accounts/javier-ruiz-vytalgroup.webp', alt: 'Perfil de Instagram de Javier Ruiz (Fisio y Equipos Médicos) con 45 publicaciones y 4.784 seguidores' }],
+  kpis: [
+    { value: '450 €', label: 'en anuncios el primer mes' },
+    { value: '+45.000 €', label: 'vendidos en equipos médicos' },
+  ],
 };
 
 // Así trabajo: cuatro pasos en dos columnas y el último a todo el ancho (`wide`).
 export const WORK = [
-  { icon: 'search', title: 'Estudio tu sector', text: 'Estudio tu nicho y tu competencia y diseño la estrategia que vamos a seguir.' },
+  { icon: 'search', title: 'Estudio tu sector', text: 'Estudio tu nicho y tu competencia y diseño la estrategia a seguir.' },
   { icon: 'pen', title: 'Escribo tus guiones', text: 'Preparo todos los guiones del mes adaptados a tu estilo.' },
   { icon: 'camera', title: 'Voy a grabar a tu negocio', text: 'A cualquier parte de España y de Europa.' },
   { icon: 'film', title: 'Edito y publico', text: 'Gancho en 3 segundos, subtítulos y publicación.' },
-  { icon: 'chart', title: 'Optimización mensual', text: 'Optimizamos la estrategia mes a mes, validando los formatos que mejor te funcionen.', wide: true },
+  { icon: 'chart', title: 'Optimización mensual', text: 'Optimizo la estrategia mes a mes, validando los formatos que mejor te funcionen.', wide: true },
 ];
 
 // Nombre, sector y seguidores salen del alt de cada imagen en el origen.
 export const ACCOUNTS = [
   ['alex-zsurzs', 'Alex Zsurzs', '', '59,1 mil'],
   ['david-archilla', 'David Archilla', 'nutrición', '19 mil'],
-  ['javier-nunez-exoneris', 'Javier Núñez', 'subastas y NPL', '11,3 mil'],
+  ['javier-nunez-exoneris', 'Javier Núñez', 'subastas y NPL', '12,2 mil'],
   ['gerard-rehabilitywod', 'Gerard', 'fisioterapeuta en CrossFit', '8.975'],
   ['paula-martinez', 'Paula Martínez', '', '7.772'],
   ['daniel-pueyo', 'Daniel Pueyo', 'entrenador online', '5.784'],
@@ -258,7 +278,7 @@ export const TESTIMONIALS = [
 export const ABOUT = {
   title: 'Soy Aleks',
   lines: [
-    'Llevo las redes y los anuncios de más de 30 cuentas y voy yo a grabar a cada negocio.',
+    'Llevo las redes y los anuncios de más de 40 negocios y voy yo a grabar a cada uno.',
     'Trabajo con un número limitado de plazas para que cada cuenta tenga resultados.',
   ],
 };
@@ -268,6 +288,7 @@ export const FORM = {
   sub: 'Te mando un plan por WhatsApp en menos de 24 horas. Sin llamadas y sin compromiso.',
   intro: OFFER,
   done: 'Analizo tu perfil y te mando tu plan por WhatsApp en menos de 24 horas.',
+  promise: 'Te respondo yo personalmente en menos de 24 h. Sin llamadas.',
 };
 
 // Así de fácil: cómo se pide el plan y qué pasa después.
@@ -289,7 +310,7 @@ export const FAQS = [
   { q: '¿Vienes a mi ciudad?', a: 'Sí. Me desplazo por toda España y Europa. Lo vemos cuando te mande el plan.', review: 'REVISAR: adaptada a la oferta nueva (antes terminaba en otro paso que ya no existe)' },
   { q: '¿Cuánto cuesta?', a: 'Depende de lo que necesites. Junto con el plan te mando un precio cerrado, sin sorpresas.' },
   { q: '¿Hay plazas?', a: 'Trabajo con un número limitado de cuentas a la vez para que cada una tenga resultados. Si ahora no hay hueco, te lo digo al mandarte el plan.' },
-  { q: '¿Cuándo se notan los resultados con Meta Ads?', a: 'Depende del sector y del presupuesto, pero una campaña bien montada suele traer contactos desde la primera semana. Con VDN Performance superamos los 5.000 leads en 3 meses.' },
+  { q: '¿Cuándo se notan los resultados con Meta Ads?', a: 'Depende del sector y del presupuesto, pero una campaña bien montada suele traer contactos desde la primera semana. Con VDN Performance conseguí más de 5.000 interesados y unos 30 clientes al mes.' },
   { q: '¿Qué necesito para empezar?', a: 'Con saber a qué te dedicas y tener tu Instagram, tu TikTok o tu web es suficiente. Con eso preparo tu plan. Del resto te guío yo paso a paso.', review: 'REVISAR: adaptada de la respuesta de la web a la oferta nueva' },
 ];
 

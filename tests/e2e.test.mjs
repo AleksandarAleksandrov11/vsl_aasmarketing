@@ -167,38 +167,22 @@ async function choose(page, option) {
   throw new Error('no se marca la opción');
 }
 
-async function fillForm(page, { otro = true, presupuesto = 'Entre 600 y 1.500 €' } = {}) {
+// Rellena las dos pantallas y deja el formulario listo para enviar.
+async function fillForm(page, { presupuesto = 'Entre 600 y 1.500 €', perfil = 'instagram.com/prueba' } = {}) {
   await page.locator('#formulario').scrollIntoViewIfNeeded();
-  await choose(page, page.locator('.lf-opt', { hasText: 'Las dos' }));
-  await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
-  if (otro) {
-    await choose(page, page.locator('.lf-chip', { hasText: 'Otro' }));
-    await page.fill('#f-otro', 'Escuela de música');
-    await page.locator('[data-step="2"] [data-next]').click();
-  } else {
-    await choose(page, page.locator('.lf-chip', { hasText: 'Motor y talleres' }));
-  }
-  // Paso 3: inversión al mes (un toque y avanza sola).
-  await page.locator('[data-step="3"]').waitFor({ state: 'visible' });
-  await choose(page, page.locator('[data-step="3"] .lf-opt', { hasText: presupuesto }));
-  await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
-  await settle(page);
-  await page.fill('#f-perfil', 'instagram.com/prueba');
-  await page.locator('[data-step="4"] [data-next]').click();
-  await page.locator('[data-step="5"]').waitFor({ state: 'visible' });
   await settle(page);
   await page.fill('#f-nombre', 'PRUEBA');
-  await page.locator('[data-step="5"] [data-next]').click();
-  await page.locator('[data-step="6"]').waitFor({ state: 'visible' });
-  await settle(page);
   await page.fill('#f-tel', '600 000 000');
+  await page.locator('[data-step="1"] [data-next]').click();
+  await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
+  await settle(page);
+  await page.fill('#f-perfil', perfil);
+  await choose(page, page.locator('[data-step="2"] .lf-opt', { hasText: presupuesto }));
 }
 
 const expectedText = [
   'Hola Aleks, te escribo desde la web.',
   'Nombre: PRUEBA',
-  'Necesito: Las dos (redes y Meta Ads)',
-  'Negocio: Escuela de música',
   'Inversión al mes: Entre 600 y 1.500 €',
   'Perfil: @prueba',
 ].join('\n');
@@ -237,7 +221,7 @@ test('móvil (WebKit, Instagram): primer pantallazo, enlaces y CTA fijo', { skip
     // Los únicos vídeos son los testimonios: en línea (no a pantalla completa en
     // iPhone), sin sonido de entrada y sin controles del navegador.
     assert.equal(await page.locator('video').count(), await page.locator('.tv video[playsinline][muted]:not([controls])').count());
-    assert.ok(await page.locator('.tv video').count() >= 2);
+    assert.equal(await page.locator('.tv video').count(), 3);
 
     // CTA fijo: oculto arriba, visible al pasar el hero, oculto con el formulario a la vista.
     const sticky = () => page.evaluate(() => document.documentElement.classList.contains('has-sticky'));
@@ -260,29 +244,29 @@ test('móvil (WebKit, Instagram): primer pantallazo, enlaces y CTA fijo', { skip
   }
 });
 
-test('móvil (WebKit): formulario completo con "Otro", éxito y WhatsApp bien codificado', { skip, timeout: 60000 }, async () => {
+test('móvil (WebKit): formulario de 2 pantallas, éxito y WhatsApp bien codificado', { skip, timeout: 60000 }, async () => {
   sheetState.mode = 'ok';
   sheetState.calls.length = 0;
   const { browser, page, log } = await open(pw.webkit, MOBILE);
   try {
     await page.click('[data-ck="reject"]');
+    // Pantalla 1: nombre y WhatsApp (+34 por defecto y teclado de teléfono).
+    assert.equal(await page.textContent('.lf-count'), '1 de 2');
+    assert.equal(await page.inputValue('#f-prefijo'), 'ES');
+    assert.equal(await page.getAttribute('#f-tel', 'inputmode'), 'tel');
+    assert.equal(await page.locator('input[name="servicio"], input[name="sector"]').count(), 0);
     await fillForm(page);
-    // Atrás conserva las respuestas.
+    assert.equal(await page.textContent('.lf-count'), '2 de 2');
+    assert.equal((await page.textContent('.lf-promise')).trim(), 'Te respondo yo personalmente en menos de 24 h. Sin llamadas.');
+    // Atrás conserva las respuestas, y volver a la pantalla 2 también.
     await page.click('[data-back]');
     assert.equal(await page.inputValue('#f-nombre'), 'PRUEBA');
-    // La inversión elegida se conserva al volver atrás.
-    await page.click('[data-back]');
-    await page.click('[data-back]');
-    assert.equal(await page.isChecked('input[name="presupuesto"][value="600a1500"]'), true);
-    assert.equal(await page.textContent('[data-count]'), '3');
-    // Tocar la misma opción otra vez avanza (no hace falta cambiar de respuesta).
-    await choose(page, page.locator('[data-step="3"] .lf-opt', { hasText: 'Entre 600 y 1.500 €' }));
-    await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
-    await settle(page);
-    await page.locator('[data-step="4"] [data-next]').click();
-    await page.locator('[data-step="5"] [data-next]').click();
     assert.equal(await page.inputValue('#f-tel'), '600 000 000');
-    if (SHOTS) await page.locator('[data-lead]').screenshot({ path: `${SHOTS}/390-formulario-paso5.png` });
+    await page.locator('[data-step="1"] [data-next]').click();
+    await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
+    assert.equal(await page.isChecked('input[name="presupuesto"][value="600a1500"]'), true);
+    assert.equal(await page.inputValue('#f-perfil'), 'instagram.com/prueba');
+    if (SHOTS) await page.locator('[data-lead]').screenshot({ path: `${SHOTS}/390-formulario-paso2.png` });
     const waRequest = page.waitForRequest('https://wa.me/**', { timeout: 15000 });
     await page.click('[data-submit]');
     await doneVisible(page);
@@ -291,7 +275,7 @@ test('móvil (WebKit): formulario completo con "Otro", éxito y WhatsApp bien co
     const url = new URL((await waRequest).url());
     assert.equal(url.origin + url.pathname, 'https://wa.me/34695850590');
     assert.equal(url.searchParams.get('text'), expectedText);
-    assert.match(url.search, /%C3%BA/, 'acentos codificados (música)');
+    assert.match(url.search, /%C3%B3/, 'acentos codificados (Inversión)');
     assert.match(url.search, /%0A/, 'saltos de línea codificados');
 
     // Lo que llega al Sheet: columnas nuevas y sin IDs de Meta.
@@ -299,7 +283,11 @@ test('móvil (WebKit): formulario completo con "Otro", éxito y WhatsApp bien co
     const row = sheetState.calls.at(-1).lead;
     assert.equal(row.nombre, 'PRUEBA');
     assert.equal(row.whatsapp, '+34600000000');
-    assert.equal(row.negocio, 'Escuela de música');
+    // Las preguntas que ya no se hacen van vacías: las columnas no se mueven.
+    assert.equal(row.necesita, '');
+    assert.equal(row.negocio, '');
+    assert.deepEqual(Object.keys(row).slice(1, 12), ['nombre', 'whatsapp', 'necesita', 'negocio', 'perfil', 'perfil_url', 'utm_source', 'utm_medium', 'utm_campaign', 'pagina', 'inversion']);
+    assert.deepEqual([log.leads.at(-1).servicio, log.leads.at(-1).sector, log.leads.at(-1).sector_otro], ['', '', '']);
     assert.equal(row.perfil, '@prueba');
     assert.equal(row.perfil_url, 'https://www.instagram.com/prueba/');
     assert.equal(row.inversion, 'Entre 600 y 1.500 €');
@@ -433,40 +421,40 @@ test('escritorio (Chromium 1440): formulario solo con teclado y sin errores', { 
     assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Saltar al formulario');
     await page.click('[data-ck="reject"]');
     await page.locator('#formulario').scrollIntoViewIfNeeded();
-    await page.focus('input[name="servicio"][value="redes"]');
-    await page.keyboard.press('ArrowDown'); // Meta Ads (no avanza solo con flechas)
-    assert.equal(await page.isVisible('[data-step="1"]'), true);
+    await page.focus('#f-nombre');
+    // Pantalla 1 con teclado: Enter sin nada marca los dos errores y deja el foco en el primero.
     await page.keyboard.press('Enter');
-    await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('Enter');
-    // Paso 3 (inversión): con flechas se elige sin avanzar; Enter avanza.
-    await page.locator('[data-step="3"]').waitFor({ state: 'visible' });
-    assert.equal(await page.textContent('[data-count]'), '3');
-    await page.keyboard.press('Enter'); // sin elegir: no avanza
-    assert.equal(await page.isVisible('[data-step="3"]'), true);
-    await page.keyboard.press('ArrowDown');
-    assert.equal(await page.isVisible('[data-step="3"]'), true);
-    await page.keyboard.press('Enter');
-    await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'f-perfil');
-    await page.keyboard.press('Enter'); // vacío: error
-    assert.equal(await page.textContent('#e-perfil'), 'Escribe tu Instagram, tu TikTok o tu web.');
-    await page.keyboard.type('@prueba');
-    assert.equal(await page.textContent('#e-perfil'), '', 'el error se quita al escribir');
-    await page.keyboard.press('Enter');
+    assert.equal(await page.textContent('#e-nombre'), 'Escribe tu nombre.');
+    assert.ok((await page.textContent('#e-tel')).length > 0);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'f-nombre');
     await page.keyboard.type('PRUEBA');
-    await page.keyboard.press('Enter');
+    assert.equal(await page.textContent('#e-nombre'), '', 'el error se quita al escribir');
+    await page.keyboard.press('Tab'); // prefijo
+    await page.keyboard.press('Tab'); // teléfono
     await page.keyboard.type('612');
     await page.keyboard.press('Enter');
     assert.match(await page.textContent('#e-tel'), /9 cifras/);
+    assert.equal(await page.isVisible('[data-step="1"]'), true);
     await page.keyboard.type('345678');
-    if (SHOTS) await page.locator('[data-lead]').screenshot({ path: `${SHOTS}/1440-formulario-paso5.png` });
+    await page.keyboard.press('Enter');
+    // Pantalla 2: Instagram o web e inversión (con flechas se elige; Enter envía).
+    await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
+    assert.equal(await page.textContent('[data-count]'), '2');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'f-perfil');
+    await page.keyboard.press('Enter'); // vacío: errores y no envía
+    assert.equal(await page.textContent('#e-perfil'), 'Escribe tu Instagram o tu web.');
+    assert.equal(await page.textContent('#e-presupuesto'), 'Elige cuánto podrías invertir al mes.');
+    await page.keyboard.type('@prueba');
+    assert.equal(await page.textContent('#e-perfil'), '', 'el error se quita al escribir');
+    await page.keyboard.press('Tab'); // primera opción de inversión
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.isChecked('input[name="presupuesto"][value="300a600"]'), true);
+    assert.equal(await page.textContent('#e-presupuesto'), '');
+    if (SHOTS) await page.locator('[data-lead]').screenshot({ path: `${SHOTS}/1440-formulario-paso2.png` });
     await page.keyboard.press('Enter');
     await doneVisible(page);
     if (SHOTS) await page.locator('[data-lead]').screenshot({ path: `${SHOTS}/1440-exito.png` });
-    assert.equal(log.leads[0].servicio, 'ads');
-    assert.equal(log.leads[0].sector, 'entrenamiento');
+    assert.deepEqual([log.leads[0].servicio, log.leads[0].sector, log.leads[0].presupuesto, log.leads[0].perfil], ['', '', '300a600', '@prueba']);
     assert.equal(log.leads[0].telefono, '612345678');
     assert.deepEqual(log.errors, []);
   } finally {
@@ -601,67 +589,54 @@ test('móvil: formulario antes de 2,5 pantallas, página de 12 pantallas como mu
 
 // ---------- Revisión a fondo: todos los caminos del formulario y del resto de componentes
 
-test('formulario: validaciones de cada paso y prefijos', { skip, timeout: 90000 }, async () => {
+test('formulario: validaciones de cada pantalla y prefijos', { skip, timeout: 90000 }, async () => {
   const { browser, page, log } = await open(pw.webkit, { ...MOBILE, locale: 'es-MX' });
   try {
     await page.locator('#formulario').scrollIntoViewIfNeeded();
-    // Prefijo detectado por el idioma del navegador (es-MX → +52).
-    assert.equal(await page.inputValue('#f-prefijo'), 'MX');
-    assert.equal(await page.textContent('[data-prefix-label]'), '+52');
-    // Paso 1 con Enter sin elegir: no avanza.
-    await page.focus('input[name="servicio"][value="redes"]');
-    await page.keyboard.press('Enter');
-    assert.equal(await page.isVisible('[data-step="1"]'), true);
-    await choose(page, page.locator('.lf-opt', { hasText: 'Meta Ads' }));
-    // Paso 2: "Otro" obligatorio solo en ese caso, mínimo 2 letras.
-    await choose(page, page.locator('.lf-chip', { hasText: 'Otro' }));
-    assert.equal(await page.isVisible('#f-otro'), true);
-    await page.locator('[data-step="2"] [data-next]').click();
-    assert.equal(await page.textContent('#e-otro'), 'Cuéntame a qué te dedicas.');
-    await page.fill('#f-otro', 'a');
-    assert.equal(await page.textContent('#e-otro'), 'Cuéntame a qué te dedicas.');
-    await page.fill('#f-otro', 'Academia');
-    assert.equal(await page.textContent('#e-otro'), '');
-    // Cambiar a un sector normal oculta "Otro" y avanza solo.
-    await choose(page, page.locator('.lf-chip', { hasText: 'Belleza y estética' }));
-    await page.locator('[data-step="3"]').waitFor({ state: 'visible' });
-    // Paso 3: la inversión es obligatoria y tiene sus cinco opciones.
-    assert.deepEqual(await page.$$eval('[data-step="3"] .lf-opt span', (s) => s.map((x) => x.textContent.trim())), ['Menos de 300 €', 'Entre 300 y 600 €', 'Entre 600 y 1.500 €', 'Más de 1.500 €', 'Aún no lo sé']);
-    await choose(page, page.locator('[data-step="3"] .lf-opt', { hasText: 'Aún no lo sé' }));
-    await page.locator('[data-step="4"]').waitFor({ state: 'visible' });
-    // Paso 4: vacío no; "no tengo" sí (se guarda tal cual).
-    await page.locator('[data-step="4"] [data-next]').click();
-    assert.equal(await page.textContent('#e-perfil'), 'Escribe tu Instagram, tu TikTok o tu web.');
-    await page.fill('#f-perfil', 'no tengo');
-    await page.locator('[data-step="4"] [data-next]').click();
-    // Paso 5: mínimo 2 letras.
-    await page.fill('#f-nombre', 'A');
-    await page.locator('[data-step="5"] [data-next]').click();
-    assert.equal(await page.textContent('#e-nombre'), 'Escribe tu nombre.');
-    await page.fill('#f-nombre', 'PRUEBA');
-    await page.locator('[data-step="5"] [data-next]').click();
-    // Paso 6: México (10 cifras), España (móvil) y "Otro" (con prefijo).
-    await page.fill('#f-tel', '55 1234');
-    await page.click('[data-submit]');
-    assert.equal(await page.textContent('#e-tel'), 'Revisa el número: parece que le faltan o le sobran cifras.');
-    await page.selectOption('#f-prefijo', 'ES');
+    // +34 por defecto, aunque el navegador esté en otro país.
+    assert.equal(await page.inputValue('#f-prefijo'), 'ES');
     assert.equal(await page.textContent('[data-prefix-label]'), '+34');
+    // Pantalla 1: nombre de 2 letras como mínimo y teléfono válido para el prefijo.
+    await page.fill('#f-nombre', 'A');
     await page.fill('#f-tel', '912 345 678');
+    await page.locator('[data-step="1"] [data-next]').click();
+    assert.equal(await page.textContent('#e-nombre'), 'Escribe tu nombre.');
     assert.match(await page.textContent('#e-tel'), /empieza por 6 o 7/);
+    assert.equal(await page.isVisible('[data-step="1"]'), true);
+    await page.fill('#f-nombre', 'PRUEBA');
+    assert.equal(await page.textContent('#e-nombre'), '');
+    await page.selectOption('#f-prefijo', 'MX');
+    assert.equal(await page.textContent('[data-prefix-label]'), '+52');
+    await page.fill('#f-tel', '55 1234');
+    assert.equal(await page.textContent('#e-tel'), 'Revisa el número: parece que le faltan o le sobran cifras.');
     await page.selectOption('#f-prefijo', 'OTRO');
     assert.equal(await page.textContent('[data-prefix-label]'), 'Otro');
     assert.equal(await page.getAttribute('#f-tel', 'placeholder'), '+44 7911 123456');
     await page.fill('#f-tel', '+44 7911 123456');
     assert.equal(await page.textContent('#e-tel'), '');
+    await page.locator('[data-step="1"] [data-next]').click();
+    await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
+    // Pantalla 2: las cinco opciones de inversión, las dos cosas obligatorias.
+    assert.deepEqual(await page.$$eval('[data-step="2"] .lf-opt span', (s) => s.map((x) => x.textContent.trim())), ['Menos de 300 €', 'Entre 300 y 600 €', 'Entre 600 y 1.500 €', 'Más de 1.500 €', 'Aún no lo sé']);
     await page.click('[data-ck="reject"]').catch(() => {});
+    await page.click('[data-submit]');
+    assert.equal(await page.textContent('#e-perfil'), 'Escribe tu Instagram o tu web.');
+    assert.equal(await page.textContent('#e-presupuesto'), 'Elige cuánto podrías invertir al mes.');
+    assert.equal(log.leads.length, 0);
+    // "no tengo" vale (se guarda tal cual).
+    await page.fill('#f-perfil', 'no tengo');
+    await page.click('[data-submit]');
+    assert.equal(log.leads.length, 0, 'sin inversión no se envía');
+    await choose(page, page.locator('[data-step="2"] .lf-opt', { hasText: 'Aún no lo sé' }));
+    assert.equal(await page.textContent('#e-presupuesto'), '');
     await page.click('[data-submit]');
     await doneVisible(page);
     const lead = log.leads.at(-1);
-    assert.deepEqual([lead.servicio, lead.sector, lead.sector_otro, lead.presupuesto, lead.perfil, lead.prefijo], ['ads', 'belleza', '', 'nose', 'no tengo', 'OTRO']);
+    assert.deepEqual([lead.servicio, lead.sector, lead.sector_otro, lead.presupuesto, lead.perfil, lead.prefijo], ['', '', '', 'nose', 'no tengo', 'OTRO']);
     // WhatsApp se abre al momento: la fila llega al Sheet un instante después.
     for (let i = 0; i < 80 && sheetState.calls.at(-1)?.lead?.whatsapp !== '+447911123456'; i++) await new Promise((r) => setTimeout(r, 100));
     const row = sheetState.calls.at(-1).lead;
-    assert.deepEqual([row.whatsapp, row.negocio, row.inversion, row.perfil, row.perfil_url], ['+447911123456', 'Belleza y estética', 'Aún no lo sé', 'no tengo', '']);
+    assert.deepEqual([row.whatsapp, row.necesita, row.negocio, row.inversion, row.perfil, row.perfil_url], ['+447911123456', '', '', 'Aún no lo sé', 'no tengo', '']);
     assert.deepEqual(log.errors, []);
   } finally {
     await browser.close();
@@ -672,36 +647,30 @@ test('formulario: borrador al recargar, doble clic, mínimo de 3 s y Contact una
   const { browser, page, log } = await open(pw.chromium, DESKTOP);
   try {
     await page.locator('#formulario').scrollIntoViewIfNeeded();
-    await page.locator('.lf-opt', { hasText: 'Gestión de redes sociales' }).click();
-    await page.locator('.lf-chip', { hasText: 'Restauración' }).click();
-    await page.locator('[data-step="3"] .lf-opt', { hasText: 'Más de 1.500 €' }).click();
+    await page.fill('#f-nombre', 'PRUEBA');
+    await page.fill('#f-tel', '600000000');
+    await page.locator('[data-step="1"] [data-next]').click();
     await page.fill('#f-perfil', '@prueba');
-    await page.locator('[data-step="4"] [data-next]').click();
-    // Recargar a mitad: vuelve al mismo paso con las respuestas.
+    await page.locator('[data-step="2"] .lf-opt', { hasText: 'Más de 1.500 €' }).click();
+    // Recargar a mitad: vuelve a la misma pantalla con las respuestas.
     await page.reload();
-    await page.locator('[data-step="5"]').waitFor({ state: 'visible' });
-    assert.equal(await page.isChecked('input[name="sector"][value="restauracion"]'), true);
+    await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
     assert.equal(await page.isChecked('input[name="presupuesto"][value="mas1500"]'), true);
     assert.equal(await page.inputValue('#f-perfil'), '@prueba');
     await page.click('[data-back]');
-    await page.click('[data-back]');
-    await page.click('[data-back]');
-    assert.equal(await page.isVisible('[data-step="2"]'), true);
-    assert.equal(await page.isChecked('input[name="sector"][value="restauracion"]'), true);
-    await page.click('[data-back]');
-    await page.click('[data-back]').catch(() => {});
+    assert.equal(await page.isVisible('[data-step="1"]'), true);
+    assert.equal(await page.inputValue('#f-nombre'), 'PRUEBA');
+    assert.equal(await page.inputValue('#f-tel'), '600000000');
     // Recorrido rápido: el envío espera al mínimo de 3 s desde que se abrió el formulario.
     await page.evaluate(() => sessionStorage.clear());
     await page.reload();
     await page.locator('#formulario').scrollIntoViewIfNeeded();
-    await page.locator('.lf-opt', { hasText: 'Gestión de redes sociales' }).click();
-    await page.locator('.lf-chip', { hasText: 'Restauración' }).click();
-    await page.locator('[data-step="3"] .lf-opt', { hasText: 'Menos de 300 €' }).click();
-    await page.fill('#f-perfil', '@prueba');
-    await page.keyboard.press('Enter');
     await page.fill('#f-nombre', 'PRUEBA');
-    await page.keyboard.press('Enter');
     await page.fill('#f-tel', '600000000');
+    await page.keyboard.press('Enter');
+    await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
+    await page.fill('#f-perfil', '@prueba');
+    await page.locator('[data-step="2"] .lf-opt', { hasText: 'Menos de 300 €' }).click();
     const before = log.leads.length;
     // Momento en que la app dio el formulario por abierto (lo guarda en el borrador).
     const t0 = await page.evaluate(() => JSON.parse(sessionStorage.getItem('aas_form')).t0);
@@ -794,15 +763,19 @@ test('componentes: bucles de cuentas y opiniones, FAQ con schema, "Leer más" y 
     // Bucles. Sin botón de pausa ni flechas; la copia que cierra el bucle no se
     // lee dos veces ni mete botones en el orden del tabulador.
     assert.equal(await page.locator('[data-marquee-toggle], .car-nav, [data-carousel]').count(), 0);
-    for (const sel of ['.loop-accounts', '.loop-reviews']) {
-      assert.equal(await page.locator(`${sel} .mq-track`).nth(1).getAttribute('aria-hidden'), 'true', sel);
-    }
+    assert.equal(await page.locator('.reviews [aria-hidden="true"] button').count(), 0);
+    assert.equal(await page.locator('.loop-accounts .mq-track').nth(1).getAttribute('aria-hidden'), 'true');
+    // Opiniones: una fila que se desliza, cada una una sola vez.
+    assert.equal(await page.locator('.loop-reviews').count(), 0);
+    const quotes = await page.$$eval('.reviews .tcard blockquote', (q) => q.map((x) => x.textContent.trim()));
+    assert.ok(quotes.length > 10);
+    assert.equal(new Set(quotes).size, quotes.length, 'hay opiniones repetidas');
     assert.equal(await page.locator('.mq-track[aria-hidden] button:not([tabindex="-1"])').count(), 0);
     // "5,0 en Google", sin estrellas ni enlace.
     assert.equal((await page.textContent('#opiniones .g-rating')).trim(), '5,0 en Google');
     assert.equal(await page.locator('#opiniones .sec-head a').count(), 0);
     const x = (sel) => page.locator(`${sel} .mq-track`).first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
-    // Antes de llegar, quietos y empezando por la cuenta con más seguidores y la primera opinión.
+    // Antes de llegar, quietas y empezando por la cuenta con más seguidores.
     const firstLeft = (sel, child) => page.evaluate(([s, c]) => {
       const lefts = [...document.querySelectorAll(`${s} .mq-track`)].map((t) => t.querySelector(c).getBoundingClientRect().left);
       return Math.min(...lefts.filter((l) => l > -1));
@@ -811,45 +784,35 @@ test('componentes: bucles de cuentas y opiniones, FAQ con schema, "Leer más" y 
     await page.waitForTimeout(600);
     assert.equal(await x('.loop-accounts'), acc0, 'las cuentas se mueven antes de llegar a la sección');
     assert.ok(Math.abs((await firstLeft('.loop-accounts', '.acc')) - 32) < 2, 'no empieza por la cuenta con más seguidores');
-    assert.ok(Math.abs((await firstLeft('.loop-reviews', '.tcard')) - 32) < 2, 'no empieza por la primera opinión');
     assert.match(await page.locator('.loop-accounts .acc img').first().getAttribute('alt'), /Alex Zsurzs.*59,1 mil/);
-    // Al llegar, se mueven solos: cuentas a la izquierda, opiniones a la derecha.
+    // Al llegar, las cuentas se mueven solas a la izquierda.
     await page.locator('#opiniones').evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await page.mouse.move(5, 5); // sin el ratón encima
     await page.waitForTimeout(1300);
-    const x0 = { acc: await x('.loop-accounts'), rev: await x('.loop-reviews') };
+    const x0 = await x('.loop-accounts');
     await page.waitForTimeout(700);
-    assert.ok((await x('.loop-accounts')) < x0.acc, 'las cuentas no van a la izquierda');
-    assert.ok((await x('.loop-reviews')) > x0.rev, 'las opiniones no van a la derecha');
+    assert.ok((await x('.loop-accounts')) < x0, 'las cuentas no van a la izquierda');
     // Todas las opiniones miden lo mismo.
-    const heights = await page.$$eval('.loop-reviews .mq-track:first-child .tcard', (cs) => [...new Set(cs.map((c) => c.offsetHeight))]);
+    const heights = await page.$$eval('.reviews .tcard', (cs) => [...new Set(cs.map((c) => c.offsetHeight))]);
     assert.equal(heights.length, 1, `tarjetas de alturas distintas: ${heights}`);
-    // Arrastrar con el ratón: se mueve con el gesto, se queda quieto y a los 5 s sigue solo.
-    const box = await page.locator('.loop-reviews').boundingBox();
-    const y = box.y + 40;
-    const before = await x('.loop-reviews');
-    await page.mouse.move(box.x + 300, y);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 160, y, { steps: 8 });
-    await page.mouse.move(box.x + 100, y, { steps: 4 });
-    await page.mouse.up();
-    await page.mouse.move(5, 5);
-    await page.waitForTimeout(1300); // fin de la inercia
-    const dragged = await x('.loop-reviews');
-    assert.ok(dragged < before - 150, `el arrastre no lo mueve (${before} → ${dragged})`);
-    await page.waitForTimeout(1500);
-    assert.equal(await x('.loop-reviews'), dragged, 'después de arrastrar sigue moviéndose solo');
-    await page.waitForTimeout(3200); // 5 s desde que se soltó
-    assert.ok((await x('.loop-reviews')) > dragged, 'no vuelve a moverse solo a los 5 s');
+    // Flechas: la de antes empieza desactivada; la siguiente avanza y la activa.
+    const sl = () => page.locator('[data-reviews]').evaluate((el) => el.scrollLeft);
+    assert.equal(await page.locator('[data-rev-prev]').isDisabled(), true);
+    await page.click('[data-rev-next]');
+    await page.waitForTimeout(900);
+    assert.ok((await sl()) > 200, 'la flecha no avanza');
+    assert.equal(await page.locator('[data-rev-prev]').isDisabled(), false);
+    await page.click('[data-rev-prev]');
+    await page.waitForTimeout(900);
+    assert.ok((await sl()) < 5, 'la flecha de antes no vuelve');
     // "Leer más" abre la opinión entera en una ventana; Escape la cierra.
     const text = await page.evaluate(() => {
-      const btn = [...document.querySelectorAll('.loop-reviews .mq-track:first-child [data-more]')].find((b) => !b.hidden && getComputedStyle(b).visibility !== 'hidden');
+      const btn = [...document.querySelectorAll('.reviews [data-more]')].find((b) => !b.hidden && getComputedStyle(b).visibility !== 'hidden');
       btn.click();
       return btn.closest('.tcard').querySelector('blockquote').textContent;
     });
     await page.locator('#tdialog[open]').waitFor({ state: 'visible', timeout: 3000 });
     assert.equal(await page.textContent('#tdialog [data-quote]'), text);
-    assert.equal(await page.locator('.loop-reviews.is-reading, .loop-reviews .is-reading').count(), 1, 'con la opinión abierta, quietas');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#tdialog[open]').count(), 0);
     // FAQ en acordeón y schema FAQPage con las mismas preguntas.
@@ -883,22 +846,28 @@ test('testimonios en vídeo: arranca solo, el primer toque activa el sonido, fle
         assert.equal(got, want, `${where}: ${msg}`);
       };
       // Al entrar: el primero en marcha sin sonido (el navegador no deja otra cosa), con el botón a la vista.
-      await waitState('>M PM', 'el primero no arranca solo');
+      // Orden: Diego, Javier, Ana; con su frase debajo.
+      assert.deepEqual(await page.$$eval('.tv figcaption b', (b) => b.map((x) => x.textContent.split(',')[0])), ['Diego', 'Javier Núñez', 'Ana']);
+      // En el HTML ninguno se descarga hasta que toca (preload="none" y póster).
+      const html = await page.evaluate(() => fetch(location.href).then((r) => r.text()));
+      assert.equal((html.match(/<video [^>]*poster="[^"]+"[^>]*preload="none"/g) || []).length, 3);
+      // Al entrar: el primero en marcha sin sonido (el navegador no deja otra cosa), con el botón a la vista.
+      await waitState('>M PM PM', 'el primero no arranca solo');
       assert.equal(await page.isVisible('.tv-slide.is-active [data-tv-sound] .tv-sound-txt'), true);
       assert.equal(await page.isDisabled('[data-tv-prev]'), true);
       // El primer toque en la página (aquí, en el titular) activa el sonido.
       await page.click('h1');
-      await waitState('>S PM', 'el primer toque no activa el sonido');
+      await waitState('>S PM PM', 'el primer toque no activa el sonido');
       // Flecha: pasa al siguiente, que suena; el anterior se para.
       await page.click('[data-tv-next]');
-      await waitState('PS >S', 'la flecha no pasa al siguiente');
+      await waitState('PS >S PM', 'la flecha no pasa al siguiente');
       assert.equal(await page.locator('.tv-slide').nth(1).evaluate((el) => el.classList.contains('is-active')), true);
-      assert.equal(await page.isDisabled('[data-tv-next]'), true);
+      assert.equal(await page.isDisabled('[data-tv-next]'), false);
       // Tocar el vídeo que suena lo pausa; volver a tocarlo lo reproduce.
       await page.locator('.tv-slide.is-active [data-tv-toggle]').click();
-      await waitState('PS PS', 'tocar el vídeo no lo pausa');
+      await waitState('PS PS PM', 'tocar el vídeo no lo pausa');
       await page.locator('.tv-slide.is-active [data-tv-toggle]').click();
-      await waitState('PS >S', 'tocar el vídeo no lo reproduce');
+      await waitState('PS >S PM', 'tocar el vídeo no lo reproduce');
       // Pantalla completa con los controles del navegador; al salir, sin controles.
       await page.locator('.tv-slide.is-active [data-tv-full]').click();
       await page.waitForFunction(() => document.fullscreenElement?.tagName === 'VIDEO');
@@ -907,15 +876,16 @@ test('testimonios en vídeo: arranca solo, el primer toque activa el sonido, fle
       await page.waitForFunction(() => !document.fullscreenElement && [...document.querySelectorAll('.tv video')].every((v) => !v.controls));
       // Fuera de la pantalla se para; al volver sigue.
       await page.evaluate(() => scrollTo(0, document.getElementById('formulario').offsetTop));
-      await waitState('PS PS', 'sigue sonando fuera de la pantalla');
+      await waitState('PS PS PM', 'sigue sonando fuera de la pantalla');
       await page.evaluate(() => scrollTo(0, 0));
-      await waitState('PS >S', 'no sigue al volver');
-      // Deslizar: el de al lado pasa al centro y arranca (con el sonido ya activado).
+      await waitState('PS >S PM', 'no sigue al volver');
+      // Al acabar un vídeo pasa al siguiente (el último).
+      await page.locator('.tv video').nth(1).evaluate((v) => { v.currentTime = v.duration - 0.3; });
+      await waitState('PS PS >S', 'al acabar no pasa al siguiente');
+      assert.equal(await page.isDisabled('[data-tv-next]'), true);
+      // Deslizar: el primero vuelve al centro y arranca (con el sonido ya activado).
       await page.locator('[data-tv]').evaluate((t) => t.scrollTo({ left: 0, behavior: 'instant' }));
-      await waitState('>S PS', 'al deslizar no cambia de vídeo');
-      // Al acabar un vídeo pasa al siguiente.
-      await page.locator('.tv video').first().evaluate((v) => { v.currentTime = v.duration - 0.3; });
-      await waitState('PS >S', 'al acabar no pasa al siguiente');
+      await waitState('>S PS PS', 'al deslizar no cambia de vídeo');
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
@@ -926,7 +896,8 @@ test('testimonios en vídeo: arranca solo, el primer toque activa el sonido, fle
 test('sin JavaScript, con movimiento reducido, en horizontal y en las páginas legales', { skip, timeout: 90000 }, async () => {
   // Sin JS: se lee todo con estilos (main.css por <noscript>) y el formulario avisa.
   let ctx = await open(pw.chromium, { ...DESKTOP, javaScriptEnabled: false });
-  assert.equal(await ctx.page.locator('.loop-reviews .mq-track').first().evaluate((el) => getComputedStyle(el).display), 'flex');
+  assert.equal(await ctx.page.locator('.loop-accounts .mq-track').first().evaluate((el) => getComputedStyle(el).display), 'grid');
+  assert.equal(await ctx.page.locator('.reviews').evaluate((el) => getComputedStyle(el).display), 'flex');
   assert.equal(await ctx.page.isVisible('#ck'), false);
   assert.match(await ctx.page.textContent('[data-form]'), /activar JavaScript/);
   await ctx.browser.close();

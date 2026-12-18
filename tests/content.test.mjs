@@ -122,7 +122,11 @@ test('Exoneris con las cifras nuevas y ninguna antigua', async () => {
   const html = await readFile(path.join(dist, 'index.html'), 'utf8');
   const text = visibleText(html) + ' ' + attrText(html);
   for (const re of OLD_EXONERIS) assert.ok(!re.test(text), `cifra antigua: ${re}`);
-  for (const now of ['2 vídeos: +10.000 seguidores nuevos', '+1,2 M', '+978 mil', '11,3 mil seguidores', '752 mil', '498 mil', '752.719', '586.084', '5.076 seguidores nuevos', '498.694', '392.396', '5.411 seguidores nuevos', '31 publicaciones']) {
+  for (const old of ['2 vídeos: +10.000 seguidores nuevos', '11,3 mil', '31 publicaciones', '30 cuentas']) assert.ok(!text.includes(old), `texto antiguo: ${old}`);
+  // Trabaja solo: nada de "nosotros" fuera de las reseñas de los clientes.
+  const own = visibleText(html.replace(/<blockquote[\s\S]*?<\/blockquote>/g, ''));
+  assert.ok(!/\b(nosotros|nuestr[oa]s?|hacemos|trabajamos|ayudamos|creamos|gestionamos)\b/i.test(own), `primera persona del plural: ${own.match(/.{0,40}\b(nosotros|nuestr[oa]s?|hacemos|trabajamos|ayudamos|creamos|gestionamos)\b.{0,40}/i)?.[0]}`);
+  for (const now of ['De 0 a casi 12.000 seguidores en su primer mes', '+1,2 M', '+978 mil', '12,2 mil seguidores', '32 publicaciones', '+40 negocios', 'Más de 40 negocios confían en mí', '752 mil', '498 mil', '752.719', '586.084', '5.076 seguidores nuevos', '498.694', '392.396', '5.411 seguidores nuevos']) {
     assert.ok(text.includes(now), `falta: ${now}`);
   }
   // Y en ningún archivo del repositorio (salvo dependencias, builds, la salida
@@ -154,7 +158,7 @@ test('solo cifras confirmadas en la landing', async () => {
     // Agencia y casos (sección 3 del encargo y web aasmarketing.com)
     '+20 M', '20 millones', '+30', '+500', '+4.000', '+11.000', '1,1 M', '5,0', '+5.000', '2,5 millones', '+2,5 M', '<3', '3', '2', '24',
     // Exoneris (capturas del 7 de diciembre de 2026)
-    '+1,2 M', '+978 mil', '978 mil', '+10.000', '10.000', '11,3 mil', '31', '752 mil', '498 mil', '752.719', '586.084', '5.076',
+    '+1,2 M', '+978 mil', '978 mil', '12.000', '12,2 mil', '32', '752 mil', '498 mil', '752.719', '586.084', '5.076',
     '498.694', '392.396', '5.411', '52,9 mil', '47,5 mil', '43,4 mil', '20.000', '15', '16',
     // Capturas de reels (alt del origen)
     '1,1 M', '1,1 millones', '551 mil', '+406 mil', '406 mil', '359 mil', '306,9 mil', '174 mil', '153,8 mil', '111 mil', '105 mil',
@@ -163,6 +167,8 @@ test('solo cifras confirmadas en la landing', async () => {
     '59,1 mil', '19 mil', '8.975', '7.772', '5.784', '4.878', '4.784', '3.878', '3.159', '2.616', '1.777', '1.768', '1.377', '1.368',
     '1.267', '1.057', '1.046', '863', '790', '732', '716', '583', '543', '148', '128', '3.541', '74,2 mil',
     '3.000', '5.000', '30', '10',
+    // Testimonios en vídeo y VytalGroup (diciembre de 2026)
+    '+40', '40', '~30', '900', '3 millones', '+3 millones', '450', '45.000', '+45.000', '45',
     // El "18" del nombre de usuario de una reseña de Google (teeo_18)
     '18',
     // Publicaciones del perfil de Javier Núñez (alt de su captura)

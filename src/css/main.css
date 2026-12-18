@@ -111,8 +111,12 @@
 @media (min-width: 640px) {
   .case { padding: 28px; }
 }
+/* Caso sin vídeos: en escritorio, a todo el ancho y centrado. */
 @media (min-width: 1024px) {
   .cases { grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .case-short { grid-column: 1 / -1; }
+  .case-short .case-title { max-width: 26ch; margin-inline: auto; }
+  .case-short .case-kpis, .case-short .case-proof { width: min(100%, 560px); margin-inline: auto; }
 }
 
 
@@ -241,7 +245,7 @@
   font-weight: 700;
   color: var(--ink);
 }
-.loop-accounts, .loop-reviews {
+.loop-accounts {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
   mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
 }
@@ -254,10 +258,25 @@
   gap: 10px;
   padding: 4px 10px 8px 0;
 }
-.loop-reviews { margin-top: 18px; }
-/* Opiniones: la primera (en el HTML) va a la izquierda y entran por la izquierda
-   las siguientes; todas las tarjetas a la altura de la más alta. */
-.loop-reviews .mq-track { --mq-time: 150s; flex-direction: row-reverse; align-items: stretch; gap: 12px; padding: 4px 12px 12px 0; }
+/* Opiniones: una fila que se desliza, cada una una sola vez; todas las tarjetas
+   a la altura de la más alta. */
+.reviews {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 4px max(var(--gutter), calc((100% - var(--maxw)) / 2)) 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: max(var(--gutter), calc((100% - var(--maxw)) / 2));
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.reviews::-webkit-scrollbar { display: none; }
+.reviews:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.reviews .tcard { scroll-snap-align: start; }
+.rev-nav { display: flex; justify-content: center; gap: 14px; margin-top: 8px; }
 .mq-pause.is-js { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
 .mq-pause.is-dragging { cursor: grabbing; }
 .mq-pause.is-js img { -webkit-user-drag: none; }
@@ -360,8 +379,7 @@
 }
 @media (min-width: 1024px) {
   .loop-accounts .mq-track { grid-auto-columns: 340px; gap: 14px; padding-right: 14px; }
-  .loop-reviews { margin-top: 28px; }
-  .loop-reviews .mq-track { gap: 16px; padding-right: 16px; }
+  .reviews { gap: 16px; margin-top: 28px; }
   .tcard { width: 380px; }
 }
 
@@ -451,15 +469,6 @@
   transform: scaleX(var(--p, 0.2));
   transition: transform 0.45s var(--ease);
 }
-.lf-q {
-  display: block;
-  margin-bottom: 18px;
-  padding: 0;
-  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
 .lf-step.is-in { animation: lf-in 0.38s var(--ease) both; }
 @keyframes lf-in {
   from { opacity: 0; transform: translateX(14px); }
@@ -501,28 +510,25 @@
 .lf-opt input:checked + span::after { border: 6px solid var(--ink); }
 .lf-opt input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
 .lf-opt span:active { transform: scale(0.99); }
-.lf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.lf-chip { position: relative; }
-.lf-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.lf-chip span {
-  display: inline-flex;
-  align-items: center;
+/* Dos o tres campos por pantalla: cada uno con su etiqueta encima. */
+.lf-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.lf-field + .lf-field { margin-top: 18px; }
+.lf-label { display: block; margin-bottom: 8px; padding: 0; font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; }
+/* Inversión en píldoras: las cinco, el botón y la frase de debajo caben en la
+   pantalla del móvil sin bajar. */
+.lf-budget { display: flex; flex-wrap: wrap; gap: 8px; }
+.lf-budget .lf-opt span {
+  justify-content: center;
   min-height: 48px;
   padding: 10px 16px;
-  border: 1px solid var(--line-strong);
   border-radius: var(--r-pill);
-  background: #fff;
-  font-weight: 600;
   font-size: 1rem;
-  line-height: 1.2;
-  cursor: pointer;
-  transition: transform 0.25s var(--ease);
+  white-space: nowrap;
 }
-.lf-chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
-.lf-chip input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
-.lf-chip span:active { transform: scale(0.98); }
-.lf-other { margin-top: 18px; }
-.lf-label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9375rem; }
+.lf-budget .lf-opt span::after { content: none; }
+.lf-budget .lf-opt input:checked + span { background: var(--ink); color: #fff; }
+.lf-field[data-invalid] .lf-opt span { border-color: var(--err); }
+.lf-promise { margin-top: 12px; font-size: 0.9375rem; font-weight: 600; line-height: 1.45; color: var(--ink-soft); text-align: center; }
 .lf-input {
   display: block;
   width: 100%;
@@ -540,8 +546,6 @@
 .lf-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(12, 12, 13, 0.1); }
 .lf-input[aria-invalid="true"] { border-color: var(--err); box-shadow: 0 0 0 3px rgba(179, 55, 47, 0.12); }
 .lf-help { margin-top: 10px; font-size: 0.9375rem; color: var(--ink-mute); }
-/* Ayuda bajo la pregunta (paso de la inversión), antes de las opciones */
-.lf-help-top { margin: -8px 0 16px; line-height: 1.45; }
 .lf-err { min-height: 0; margin-top: 8px; font-size: 0.9375rem; font-weight: 600; color: var(--err); }
 .lf-err:empty { display: none; }
 .lf-next, .lf-submit { width: 100%; margin-top: 20px; min-height: 56px; }

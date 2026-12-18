@@ -1,4 +1,5 @@
-// Formulario de 6 preguntas, una por pantalla.
+// Formulario en dos pantallas: 1) nombre y WhatsApp; 2) Instagram o web e
+// inversión al mes.
 // "Guarda primero, avisa después": el envío se guarda en localStorage y se manda
 // en segundo plano (keepalive: sigue aunque se abra WhatsApp). Sin esperar a la
 // respuesta se muestra la pantalla de éxito y WhatsApp se abre al momento. Si
@@ -6,8 +7,8 @@
 // Sheet, la base de datos y Meta descartan los repetidos).
 
 import { $, $$, uuid, sleep, session, local, withoutClickIds, pageOnly } from './util.js';
-import { servicioLabel, negocioLabel, presupuestoLabel, conPresupuesto, clean } from '../../shared/options.js';
-import { normalizePhone, detectCountry, PHONE_ERRORS, OTHER, COUNTRIES } from '../../shared/phone.js';
+import { presupuestoLabel, conPresupuesto, clean } from '../../shared/options.js';
+import { normalizePhone, PHONE_ERRORS, OTHER, COUNTRIES } from '../../shared/phone.js';
 import { normalizeProfile } from '../../shared/profile.js';
 import { getAttribution } from './attribution.js';
 import { hasMarketing, hasOptedOut, onConsentChange } from './consent.js';
@@ -18,25 +19,23 @@ const WA_NUMBER = '34695850590';
 const DRAFT = 'aas_form'; // sessionStorage: respuestas en curso
 const DONE = 'aas_done'; // sessionStorage: pantalla de éxito al volver de WhatsApp
 const PENDING = 'aas_pending'; // localStorage: envíos sin confirmar por el servidor
-const TOTAL = 6;
+const TOTAL = 2;
+const DEFAULT_PREFIX = 'ES'; // +34 por defecto
 const MIN_MS = 3000; // antispam: tiempo mínimo entre abrir el formulario y enviarlo
 // Lo justo para que se pinte la pantalla de éxito y salgan las peticiones del
 // píxel antes de abrir WhatsApp.
 const REDIRECT_MS = 150;
 
 const ERR = {
-  choose: 'Elige una opción para continuar.',
-  otro: 'Cuéntame a qué te dedicas.',
-  perfil: 'Escribe tu Instagram, tu TikTok o tu web.',
+  presupuesto: 'Elige cuánto podrías invertir al mes.',
+  perfil: 'Escribe tu Instagram o tu web.',
   nombre: 'Escribe tu nombre.',
 };
 
-export function waLink({ nombre, necesita, negocio, inversion, perfil }) {
+export function waLink({ nombre, inversion, perfil }) {
   const text = [
     'Hola Aleks, te escribo desde la web.',
     `Nombre: ${nombre}`,
-    `Necesito: ${necesita}`,
-    `Negocio: ${negocio}`,
     `Inversión al mes: ${inversion}`,
     `Perfil: ${perfil}`,
   ].join('\n');
@@ -121,17 +120,15 @@ export function initForm() {
   const count = $('[data-count]', form);
   const bar = $('[data-bar]', form);
   const live = $('[data-live]', form);
-  const other = $('[data-other]', form);
   const prefixLabel = $('[data-prefix-label]', form);
   const submitBtn = $('[data-submit]', form);
   const waBtn = $('[data-wa]', done);
+  const budgetErr = $('#e-presupuesto', form);
   const el = form.elements;
 
   let step = 1;
   let t0 = 0;
   let submitting = false;
-  let arrowKey = false;
-  let advanceTimer = 0;
   let redirectTimer = 0;
   const touched = new Set();
 
@@ -147,8 +144,7 @@ export function initForm() {
   function saveDraft() {
     session.set(DRAFT, {
       step, t0,
-      servicio: val('servicio'), sector: val('sector'), sector_otro: val('sector_otro'), presupuesto: val('presupuesto'),
-      perfil: val('perfil'), nombre: val('nombre'), prefijo: val('prefijo'), telefono: val('telefono'),
+      nombre: val('nombre'), prefijo: val('prefijo'), telefono: val('telefono'), perfil: val('perfil'), presupuesto: val('presupuesto'),
     });
   }
 
@@ -158,43 +154,52 @@ export function initForm() {
     input.setAttribute('aria-invalid', message ? 'true' : 'false');
   }
 
-  // Valida un paso. `show` decide si se pintan los errores.
-  function validate(n, show = true) {
-    if (n === 1) return !!val('servicio');
-    if (n === 2) {
-      if (!val('sector')) return false;
-      if (val('sector') !== 'otro') return true;
-      const ok = clean(val('sector_otro')).length >= 2;
-      if (show) setError(el.sector_otro, ok ? '' : ERR.otro);
-      return ok;
+  // Cada campo: [nombre, comprobación, mensaje de error].
+  const FIELDS = {
+    1: [
+      ['nombre', () => clean(val('nombre')).length >= 2, () => ERR.nombre],
+      ['telefono', () => normalizePhone(val('telefono'), val('prefijo')).ok, () => PHONE_ERRORS[normalizePhone(val('telefono'), val('prefijo')).error]],
+    ],
+    2: [
+      ['perfil', () => normalizeProfile(val('perfil')).ok, () => ERR.perfil],
+      ['presupuesto', () => !!val('presupuesto'), () => ERR.presupuesto],
+    ],
+  };
+
+  function showError(name, message) {
+    if (name === 'presupuesto') {
+      budgetErr.textContent = message || '';
+      budgetErr.closest('fieldset').toggleAttribute('data-invalid', !!message);
+    } else {
+      setError(el[name], message);
     }
-    if (n === 3) return !!val('presupuesto');
-    if (n === 4) {
-      const ok = normalizeProfile(val('perfil')).ok;
-      if (show) setError(el.perfil, ok ? '' : ERR.perfil);
-      return ok;
+  }
+
+  // Valida un paso. Con `show`, pinta los errores (todos o solo los de los
+  // campos ya tocados) y devuelve el primer campo que falla.
+  function check(n, { show = true, all = true } = {}) {
+    let first = null;
+    for (const [name, ok, msg] of FIELDS[n]) {
+      const good = ok();
+      if (!good && !first) first = name;
+      if (show && (all || touched.has(name))) showError(name, good ? '' : msg());
     }
-    if (n === 5) {
-      const ok = clean(val('nombre')).length >= 2;
-      if (show) setError(el.nombre, ok ? '' : ERR.nombre);
-      return ok;
-    }
-    const r = normalizePhone(val('telefono'), val('prefijo'));
-    if (show) setError(el.telefono, r.ok ? '' : PHONE_ERRORS[r.error]);
-    return r.ok;
+    return first;
+  }
+  const valid = (n) => !check(n, { show: false });
+
+  function focusField(name) {
+    const target = name === 'presupuesto' ? ($('input[name="presupuesto"]:checked', form) || $('input[name="presupuesto"]', form)) : el[name];
+    target?.focus({ preventScroll: true });
   }
 
   function focusStep() {
-    const s = current();
-    let target;
-    if (step === 2 && val('sector') === 'otro') target = el.sector_otro;
-    else if (step === TOTAL) target = el.telefono;
-    else target = $('input:checked', s) || $('input', s);
-    target?.focus({ preventScroll: true });
-    // Que la tarjeta quede a la vista bajo el header fijo.
+    focusField(check(step, { show: false }) || FIELDS[step][0][0]);
+    // La tarjeta, justo bajo el header fijo: en el móvil, la segunda pantalla
+    // entera (con el botón de enviar) queda a la vista.
     const top = card.getBoundingClientRect().top;
     const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 64;
-    if (top < header) window.scrollBy({ top: top - header - 12, behavior: 'smooth' });
+    if (top < header || (step > 1 && top > header + 12)) window.scrollBy({ top: top - header - 12, behavior: 'smooth' });
   }
 
   function go(n, focus = true) {
@@ -213,20 +218,17 @@ export function initForm() {
     bar.style.setProperty('--p', String(n / TOTAL));
     saveDraft();
     if (!focus) return;
-    live.textContent = `Paso ${n} de ${TOTAL}: ${$('.lf-q', current()).textContent}`;
+    live.textContent = `Paso ${n} de ${TOTAL}: ${current().dataset.title}`;
     focusStep();
   }
 
   function next() {
-    clearTimeout(advanceTimer);
-    if (!validate(step)) {
-      if (step === 1 || step === 3 || (step === 2 && !val('sector'))) {
-        live.textContent = ERR.choose;
-        return;
-      }
-      const input = step === 2 ? el.sector_otro : $('.lf-input', current());
-      touched.add(input.name);
-      input.focus();
+    for (const [name] of FIELDS[step]) touched.add(name);
+    const bad = check(step);
+    if (bad) {
+      // El error del presupuesto no está junto a un campo con foco: se anuncia.
+      live.textContent = bad === 'presupuesto' ? ERR.presupuesto : '';
+      focusField(bad);
       return;
     }
     if (step < TOTAL) go(step + 1);
@@ -241,12 +243,7 @@ export function initForm() {
 
   // ---------- Eventos
 
-  form.addEventListener('pointerdown', () => {
-    arrowKey = false;
-  });
-
   form.addEventListener('keydown', (e) => {
-    arrowKey = e.key.startsWith('Arrow');
     if (e.key !== 'Enter') return;
     const tag = e.target.tagName;
     if (tag === 'BUTTON' || tag === 'A' || tag === 'SELECT') return;
@@ -255,39 +252,24 @@ export function initForm() {
     else next();
   });
 
-  // Tocar otra vez la opción que ya estaba marcada (al volver atrás) también
-  // avanza: sin cambio el navegador no lanza "change".
-  let changes = 0;
-  const autoAdvance = (t) => t.name === 'servicio' || t.name === 'presupuesto' || (t.name === 'sector' && t.value !== 'otro');
-
   form.addEventListener('change', (e) => {
     const t = e.target;
-    changes++;
     markStart();
-    if (t.name === 'servicio' || t.name === 'presupuesto') {
-      saveDraft();
-      if (!arrowKey) advanceTimer = setTimeout(next, 220);
-    } else if (t.name === 'sector') {
-      const isOther = t.value === 'otro';
-      other.hidden = !isOther;
-      saveDraft();
-      if (isOther) {
-        if (!arrowKey) el.sector_otro.focus();
-      } else if (!arrowKey) {
-        advanceTimer = setTimeout(next, 220);
-      }
+    if (t.name === 'presupuesto') {
+      touched.add('presupuesto');
+      showError('presupuesto', '');
     } else if (t.name === 'prefijo') {
       updatePrefix();
-      if (touched.has('telefono')) validate(TOTAL);
-      saveDraft();
+      if (touched.has('telefono')) check(1, { all: false });
     }
+    saveDraft();
   });
 
   form.addEventListener('input', (e) => {
     const t = e.target;
     if (!t.classList.contains('lf-input')) return;
     markStart();
-    if (touched.has(t.name)) validate(Number(t.closest('.lf-step').dataset.step));
+    if (touched.has(t.name)) check(step, { all: false });
     saveDraft();
   });
 
@@ -295,29 +277,13 @@ export function initForm() {
     const t = e.target;
     if (t.classList?.contains('lf-input') && t.value.trim()) {
       touched.add(t.name);
-      validate(Number(t.closest('.lf-step').dataset.step));
+      check(step, { all: false });
     }
   });
 
   form.addEventListener('click', (e) => {
-    const opt = e.target.closest('input[type="radio"]');
-    if (opt && !arrowKey && autoAdvance(opt)) {
-      const before = changes;
-      setTimeout(() => {
-        if (changes === before && opt.checked && opt.closest('.lf-step') === current()) {
-          clearTimeout(advanceTimer);
-          advanceTimer = setTimeout(next, 220);
-        }
-      }, 0);
-    }
-    if (e.target.closest('[data-next]')) {
-      const input = $('.lf-input', current());
-      if (input) touched.add(input.name);
-      next();
-    } else if (e.target.closest('[data-back]')) {
-      clearTimeout(advanceTimer);
-      if (step > 1) go(step - 1);
-    }
+    if (e.target.closest('[data-next]')) next();
+    else if (e.target.closest('[data-back]') && step > 1) go(step - 1);
   });
 
   form.addEventListener('submit', (e) => {
@@ -329,11 +295,12 @@ export function initForm() {
 
   async function submit() {
     if (submitting) return; // bloqueo del doble clic
-    touched.add('telefono');
     for (let n = 1; n <= TOTAL; n++) {
-      if (!validate(n)) {
+      if (!valid(n)) {
+        for (const [name] of FIELDS[n]) touched.add(name);
         if (n !== step) go(n);
-        else el.telefono.focus();
+        check(n);
+        focusField(check(n, { show: false }));
         return;
       }
     }
@@ -351,16 +318,15 @@ export function initForm() {
     const profile = normalizeProfile(val('perfil'));
     const answers = {
       nombre: clean(val('nombre'), 60),
-      necesita: servicioLabel(val('servicio')),
-      negocio: negocioLabel(val('sector'), val('sector_otro')),
       inversion: presupuestoLabel(val('presupuesto')),
       perfil: profile.display,
     };
     const payload = {
       event_id: uuid(),
-      servicio: val('servicio'),
-      sector: val('sector'),
-      sector_otro: val('sector') === 'otro' ? clean(val('sector_otro'), 80) : '',
+      // Ya no se preguntan: van vacíos para que las columnas del Sheet no se muevan.
+      servicio: '',
+      sector: '',
+      sector_otro: '',
       presupuesto: val('presupuesto'),
       perfil: val('perfil').trim(),
       nombre: answers.nombre,
@@ -449,10 +415,10 @@ export function initForm() {
     clearTimeout(redirectTimer); // si aún no se había abierto WhatsApp, ya no se abre
     session.del(DONE);
     form.reset();
-    el.prefijo.value = detectCountry(navigator.languages || [navigator.language]);
+    el.prefijo.value = DEFAULT_PREFIX;
     updatePrefix();
-    other.hidden = true;
     for (const input of $$('.lf-input', form)) setError(input, '');
+    showError('presupuesto', '');
     touched.clear();
     t0 = Date.now();
     card.style.minHeight = '';
@@ -479,17 +445,14 @@ export function initForm() {
     showDone(saved, false);
   } else {
     const d = session.get(DRAFT) || {};
-    for (const name of ['sector_otro', 'perfil', 'nombre', 'telefono']) if (d[name]) el[name].value = d[name];
-    for (const name of ['servicio', 'sector', 'presupuesto']) {
-      const input = d[name] && $(`input[name="${name}"][value="${d[name]}"]`, form);
-      if (input) input.checked = true;
-    }
-    other.hidden = val('sector') !== 'otro';
-    el.prefijo.value = d.prefijo || detectCountry(navigator.languages || [navigator.language]);
-    if (!el.prefijo.value) el.prefijo.value = 'ES';
+    for (const name of ['perfil', 'nombre', 'telefono']) if (d[name]) el[name].value = d[name];
+    const budget = d.presupuesto && $(`input[name="presupuesto"][value="${d.presupuesto}"]`, form);
+    if (budget) budget.checked = true;
+    el.prefijo.value = d.prefijo || DEFAULT_PREFIX;
+    if (!el.prefijo.value) el.prefijo.value = DEFAULT_PREFIX;
     t0 = d.t0 || 0;
     let start = 1;
-    while (start < Math.min(d.step || 1, TOTAL) && validate(start, false)) start++;
+    while (start < Math.min(d.step || 1, TOTAL) && valid(start)) start++;
     updatePrefix();
     go(start, false);
   }

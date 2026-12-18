@@ -447,8 +447,9 @@ button { cursor: pointer; }
   text-align: center;
   line-height: 1.3;
 }
-.tv-slide figcaption b { font-size: 1rem; font-weight: 800; }
-.tv-slide figcaption span { font-size: 0.8125rem; font-weight: 600; color: var(--ink-mute); }
+/* Arriba quién es; debajo, más grande, su resultado. */
+.tv-slide figcaption b { font-size: 0.8125rem; font-weight: 700; color: var(--ink-mute); }
+.tv-slide figcaption span { font-size: 1rem; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
 /* Controles: toda la imagen es un botón (reproducir, activar sonido o pausar);
    arriba, sonido y pantalla completa, para no tapar los subtítulos. */
 .tv-big {

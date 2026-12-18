@@ -185,7 +185,8 @@ export function initTestimonials() {
   const dialog = $('#tdialog');
   for (const card of cards) $('[data-more]', card).hidden = false;
   cards.forEach((card) => card.classList.add('is-clamped'));
-  whenNear($('.loop-reviews') || document.body, () => requestAnimationFrame(() => {
+  initReviewRow();
+  whenNear($('[data-reviews]') || document.body, () => requestAnimationFrame(() => {
     for (const card of cards) {
       const quote = $('blockquote', card);
       if (quote.scrollHeight <= quote.clientHeight + 2) $('[data-more]', card).style.visibility = 'hidden';
@@ -220,4 +221,29 @@ export function initTestimonials() {
     loop?.dispatchEvent(new Event('loop:hold'));
     loop = null;
   });
+}
+
+/** Fila de opiniones: las flechas pasan de una tarjeta en una y se apagan en los extremos. */
+function initReviewRow() {
+  const row = $('[data-reviews]');
+  const prev = $('[data-rev-prev]');
+  const next = $('[data-rev-next]');
+  if (!row || !prev || !next) return;
+  const step = () => {
+    const card = $('.tcard', row);
+    return card ? card.offsetWidth + parseFloat(getComputedStyle(row).columnGap || 0) : row.clientWidth;
+  };
+  const update = () => {
+    prev.disabled = row.scrollLeft <= 2;
+    next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+  };
+  prev.addEventListener('click', () => row.scrollBy({ left: -step() }));
+  next.addEventListener('click', () => row.scrollBy({ left: step() }));
+  row.addEventListener('scroll', update, { passive: true });
+  // El ancho real llega cuando carga main.css o la sección deja de estar
+  // aparcada (content-visibility): se recalcula al cambiar de tamaño.
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(row);
+  else addEventListener('resize', update);
+  addEventListener('load', update);
+  update();
 }
