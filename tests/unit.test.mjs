@@ -82,8 +82,8 @@ test('fila del Sheet: columnas y sin IDs de Meta', () => {
   assert.equal(lead.pagina, 'https://vsl.aasmarketing.com/');
   assert.ok(!JSON.stringify(lead).includes('ABC'), 'el fbclid no puede llegar al Sheet');
   assert.equal(buildLead({ sector: 'motor' }).lead.negocio, 'Motor y talleres');
-  // Formulario de 2 pantallas: "Necesita" y "Negocio" llegan vacíos y la fila
-  // conserva las mismas columnas en el mismo orden (utm_content no se guarda).
+  // Sin respuesta (el tipo de negocio ya no se pregunta) la columna va vacía y
+  // la fila conserva las mismas columnas en el mismo orden (utm_content no se guarda).
   const two = buildLead({ nombre: 'PRUEBA', telefono: '600000000', prefijo: 'ES', perfil: '@prueba', presupuesto: 'menos300', servicio: '', sector: '', sector_otro: '', utm_source: 'facebook', utm_medium: 'paid', utm_campaign: 'c', utm_content: 'anuncio-1' }).lead;
   assert.deepEqual(Object.keys(two), Object.keys(lead));
   assert.deepEqual([two.necesita, two.negocio, two.inversion, two.utm_campaign], ['', '', 'Menos de 300 €', 'c']);

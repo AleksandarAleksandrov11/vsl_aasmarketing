@@ -1,5 +1,5 @@
-// Formulario en dos pantallas: 1) nombre y WhatsApp; 2) Instagram o web e
-// inversión al mes.
+// Formulario en dos pantallas: 1) nombre y WhatsApp; 2) qué necesita, Instagram
+// o web e inversión al mes.
 // "Guarda primero, avisa después": el envío se guarda en localStorage y se manda
 // en segundo plano (keepalive: sigue aunque se abra WhatsApp). Sin esperar a la
 // respuesta se muestra la pantalla de éxito y WhatsApp se abre al momento. Si
@@ -7,7 +7,7 @@
 // Sheet, la base de datos y Meta descartan los repetidos).
 
 import { $, $$, uuid, sleep, session, local, withoutClickIds, pageOnly } from './util.js';
-import { presupuestoLabel, conPresupuesto, clean } from '../../shared/options.js';
+import { presupuestoLabel, servicioLabel, conPresupuesto, clean } from '../../shared/options.js';
 import { normalizePhone, PHONE_ERRORS, OTHER, COUNTRIES } from '../../shared/phone.js';
 import { normalizeProfile } from '../../shared/profile.js';
 import { getAttribution } from './attribution.js';
@@ -27,15 +27,17 @@ const MIN_MS = 3000; // antispam: tiempo mínimo entre abrir el formulario y env
 const REDIRECT_MS = 150;
 
 const ERR = {
+  servicio: 'Elige qué necesitas.',
   presupuesto: 'Elige cuánto podrías invertir al mes.',
   perfil: 'Escribe tu Instagram o tu web.',
   nombre: 'Escribe tu nombre.',
 };
 
-export function waLink({ nombre, inversion, perfil }) {
+export function waLink({ nombre, necesita, inversion, perfil }) {
   const text = [
     'Hola Aleks, te escribo desde la web.',
     `Nombre: ${nombre}`,
+    `Necesito: ${necesita}`,
     `Inversión al mes: ${inversion}`,
     `Perfil: ${perfil}`,
   ].join('\n');
@@ -123,7 +125,6 @@ export function initForm() {
   const prefixLabel = $('[data-prefix-label]', form);
   const submitBtn = $('[data-submit]', form);
   const waBtn = $('[data-wa]', done);
-  const budgetErr = $('#e-presupuesto', form);
   const el = form.elements;
 
   let step = 1;
@@ -144,7 +145,7 @@ export function initForm() {
   function saveDraft() {
     session.set(DRAFT, {
       step, t0,
-      nombre: val('nombre'), prefijo: val('prefijo'), telefono: val('telefono'), perfil: val('perfil'), presupuesto: val('presupuesto'),
+      nombre: val('nombre'), prefijo: val('prefijo'), telefono: val('telefono'), servicio: val('servicio'), perfil: val('perfil'), presupuesto: val('presupuesto'),
     });
   }
 
@@ -161,15 +162,20 @@ export function initForm() {
       ['telefono', () => normalizePhone(val('telefono'), val('prefijo')).ok, () => PHONE_ERRORS[normalizePhone(val('telefono'), val('prefijo')).error]],
     ],
     2: [
+      ['servicio', () => !!val('servicio'), () => ERR.servicio],
       ['perfil', () => normalizeProfile(val('perfil')).ok, () => ERR.perfil],
       ['presupuesto', () => !!val('presupuesto'), () => ERR.presupuesto],
     ],
   };
 
+  // Preguntas de opciones (sin un campo propio al que asociar el error).
+  const CHOICES = new Set(['servicio', 'presupuesto']);
+
   function showError(name, message) {
-    if (name === 'presupuesto') {
-      budgetErr.textContent = message || '';
-      budgetErr.closest('fieldset').toggleAttribute('data-invalid', !!message);
+    if (CHOICES.has(name)) {
+      const box = $(`#e-${name}`, form);
+      box.textContent = message || '';
+      box.closest('fieldset').toggleAttribute('data-invalid', !!message);
     } else {
       setError(el[name], message);
     }
@@ -189,7 +195,7 @@ export function initForm() {
   const valid = (n) => !check(n, { show: false });
 
   function focusField(name) {
-    const target = name === 'presupuesto' ? ($('input[name="presupuesto"]:checked', form) || $('input[name="presupuesto"]', form)) : el[name];
+    const target = CHOICES.has(name) ? ($(`input[name="${name}"]:checked`, form) || $(`input[name="${name}"]`, form)) : el[name];
     target?.focus({ preventScroll: true });
   }
 
@@ -226,8 +232,8 @@ export function initForm() {
     for (const [name] of FIELDS[step]) touched.add(name);
     const bad = check(step);
     if (bad) {
-      // El error del presupuesto no está junto a un campo con foco: se anuncia.
-      live.textContent = bad === 'presupuesto' ? ERR.presupuesto : '';
+      // El error de una pregunta de opciones no está junto a un campo con foco: se anuncia.
+      live.textContent = CHOICES.has(bad) ? ERR[bad] : '';
       focusField(bad);
       return;
     }
@@ -255,9 +261,9 @@ export function initForm() {
   form.addEventListener('change', (e) => {
     const t = e.target;
     markStart();
-    if (t.name === 'presupuesto') {
-      touched.add('presupuesto');
-      showError('presupuesto', '');
+    if (CHOICES.has(t.name)) {
+      touched.add(t.name);
+      showError(t.name, '');
     } else if (t.name === 'prefijo') {
       updatePrefix();
       if (touched.has('telefono')) check(1, { all: false });
@@ -318,13 +324,14 @@ export function initForm() {
     const profile = normalizeProfile(val('perfil'));
     const answers = {
       nombre: clean(val('nombre'), 60),
+      necesita: servicioLabel(val('servicio')),
       inversion: presupuestoLabel(val('presupuesto')),
       perfil: profile.display,
     };
     const payload = {
       event_id: uuid(),
-      // Ya no se preguntan: van vacíos para que las columnas del Sheet no se muevan.
-      servicio: '',
+      servicio: val('servicio'),
+      // Ya no se pregunta: va vacío para que las columnas del Sheet no se muevan.
       sector: '',
       sector_otro: '',
       presupuesto: val('presupuesto'),
@@ -418,7 +425,7 @@ export function initForm() {
     el.prefijo.value = DEFAULT_PREFIX;
     updatePrefix();
     for (const input of $$('.lf-input', form)) setError(input, '');
-    showError('presupuesto', '');
+    for (const name of CHOICES) showError(name, '');
     touched.clear();
     t0 = Date.now();
     card.style.minHeight = '';
@@ -446,8 +453,10 @@ export function initForm() {
   } else {
     const d = session.get(DRAFT) || {};
     for (const name of ['perfil', 'nombre', 'telefono']) if (d[name]) el[name].value = d[name];
-    const budget = d.presupuesto && $(`input[name="presupuesto"][value="${d.presupuesto}"]`, form);
-    if (budget) budget.checked = true;
+    for (const name of CHOICES) {
+      const opt = d[name] && $(`input[name="${name}"][value="${d[name]}"]`, form);
+      if (opt) opt.checked = true;
+    }
     el.prefijo.value = d.prefijo || DEFAULT_PREFIX;
     if (!el.prefijo.value) el.prefijo.value = DEFAULT_PREFIX;
     t0 = d.t0 || 0;

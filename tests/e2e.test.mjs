@@ -168,7 +168,10 @@ async function choose(page, option) {
 }
 
 // Rellena las dos pantallas y deja el formulario listo para enviar.
-async function fillForm(page, { presupuesto = 'Entre 600 y 1.500 €', perfil = 'instagram.com/prueba' } = {}) {
+// Opción de una pregunta de la pantalla 2 ("Aún no lo sé" está en las dos).
+const opt = (page, name, text) => page.locator(`[data-step="2"] .lf-opt:has(input[name="${name}"])`, { hasText: text });
+
+async function fillForm(page, { servicio = 'Las dos', presupuesto = 'Entre 600 y 1.500 €', perfil = 'instagram.com/prueba' } = {}) {
   await page.locator('#formulario').scrollIntoViewIfNeeded();
   await settle(page);
   await page.fill('#f-nombre', 'PRUEBA');
@@ -176,13 +179,15 @@ async function fillForm(page, { presupuesto = 'Entre 600 y 1.500 €', perfil = 
   await page.locator('[data-step="1"] [data-next]').click();
   await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
   await settle(page);
+  await choose(page, opt(page, 'servicio', servicio));
   await page.fill('#f-perfil', perfil);
-  await choose(page, page.locator('[data-step="2"] .lf-opt', { hasText: presupuesto }));
+  await choose(page, opt(page, 'presupuesto', presupuesto));
 }
 
 const expectedText = [
   'Hola Aleks, te escribo desde la web.',
   'Nombre: PRUEBA',
+  'Necesito: Las dos (redes y Meta Ads)',
   'Inversión al mes: Entre 600 y 1.500 €',
   'Perfil: @prueba',
 ].join('\n');
@@ -254,7 +259,7 @@ test('móvil (WebKit): formulario de 2 pantallas, éxito y WhatsApp bien codific
     assert.equal(await page.textContent('.lf-count'), '1 de 2');
     assert.equal(await page.inputValue('#f-prefijo'), 'ES');
     assert.equal(await page.getAttribute('#f-tel', 'inputmode'), 'tel');
-    assert.equal(await page.locator('input[name="servicio"], input[name="sector"]').count(), 0);
+    assert.equal(await page.locator('input[name="sector"]').count(), 0);
     await fillForm(page);
     assert.equal(await page.textContent('.lf-count'), '2 de 2');
     assert.equal((await page.textContent('.lf-promise')).trim(), 'Te respondo yo personalmente en menos de 24 h. Sin llamadas.');
@@ -265,6 +270,7 @@ test('móvil (WebKit): formulario de 2 pantallas, éxito y WhatsApp bien codific
     await page.locator('[data-step="1"] [data-next]').click();
     await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
     assert.equal(await page.isChecked('input[name="presupuesto"][value="600a1500"]'), true);
+    assert.equal(await page.isChecked('input[name="servicio"][value="ambas"]'), true);
     assert.equal(await page.inputValue('#f-perfil'), 'instagram.com/prueba');
     if (SHOTS) await page.locator('[data-lead]').screenshot({ path: `${SHOTS}/390-formulario-paso2.png` });
     const waRequest = page.waitForRequest('https://wa.me/**', { timeout: 15000 });
@@ -283,11 +289,11 @@ test('móvil (WebKit): formulario de 2 pantallas, éxito y WhatsApp bien codific
     const row = sheetState.calls.at(-1).lead;
     assert.equal(row.nombre, 'PRUEBA');
     assert.equal(row.whatsapp, '+34600000000');
-    // Las preguntas que ya no se hacen van vacías: las columnas no se mueven.
-    assert.equal(row.necesita, '');
+    // "Necesita" vuelve a la columna D; el tipo de negocio va vacío: las columnas no se mueven.
+    assert.equal(row.necesita, 'Las dos (redes y Meta Ads)');
     assert.equal(row.negocio, '');
     assert.deepEqual(Object.keys(row).slice(1, 12), ['nombre', 'whatsapp', 'necesita', 'negocio', 'perfil', 'perfil_url', 'utm_source', 'utm_medium', 'utm_campaign', 'pagina', 'inversion']);
-    assert.deepEqual([log.leads.at(-1).servicio, log.leads.at(-1).sector, log.leads.at(-1).sector_otro], ['', '', '']);
+    assert.deepEqual([log.leads.at(-1).servicio, log.leads.at(-1).sector, log.leads.at(-1).sector_otro], ['ambas', '', '']);
     assert.equal(row.perfil, '@prueba');
     assert.equal(row.perfil_url, 'https://www.instagram.com/prueba/');
     assert.equal(row.inversion, 'Entre 600 y 1.500 €');
@@ -437,13 +443,20 @@ test('escritorio (Chromium 1440): formulario solo con teclado y sin errores', { 
     assert.equal(await page.isVisible('[data-step="1"]'), true);
     await page.keyboard.type('345678');
     await page.keyboard.press('Enter');
-    // Pantalla 2: Instagram o web e inversión (con flechas se elige; Enter envía).
+    // Pantalla 2: qué necesita, Instagram o web e inversión (con flechas se elige; Enter envía).
     await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
     assert.equal(await page.textContent('[data-count]'), '2');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'f-perfil');
-    await page.keyboard.press('Enter'); // vacío: errores y no envía
+    assert.equal(await page.evaluate(() => document.activeElement.name), 'servicio');
+    await page.click('[data-submit]'); // vacío: errores y no envía
+    assert.equal(await page.textContent('#e-servicio'), 'Elige qué necesitas.');
     assert.equal(await page.textContent('#e-perfil'), 'Escribe tu Instagram o tu web.');
     assert.equal(await page.textContent('#e-presupuesto'), 'Elige cuánto podrías invertir al mes.');
+    assert.equal(await page.evaluate(() => document.activeElement.name), 'servicio');
+    await page.keyboard.press('ArrowRight'); // Meta Ads
+    assert.equal(await page.isChecked('input[name="servicio"][value="ads"]'), true);
+    assert.equal(await page.textContent('#e-servicio'), '');
+    await page.keyboard.press('Tab'); // perfil
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'f-perfil');
     await page.keyboard.type('@prueba');
     assert.equal(await page.textContent('#e-perfil'), '', 'el error se quita al escribir');
     await page.keyboard.press('Tab'); // primera opción de inversión
@@ -454,7 +467,7 @@ test('escritorio (Chromium 1440): formulario solo con teclado y sin errores', { 
     await page.keyboard.press('Enter');
     await doneVisible(page);
     if (SHOTS) await page.locator('[data-lead]').screenshot({ path: `${SHOTS}/1440-exito.png` });
-    assert.deepEqual([log.leads[0].servicio, log.leads[0].sector, log.leads[0].presupuesto, log.leads[0].perfil], ['', '', '300a600', '@prueba']);
+    assert.deepEqual([log.leads[0].servicio, log.leads[0].sector, log.leads[0].presupuesto, log.leads[0].perfil], ['ads', '', '300a600', '@prueba']);
     assert.equal(log.leads[0].telefono, '612345678');
     assert.deepEqual(log.errors, []);
   } finally {
@@ -616,10 +629,13 @@ test('formulario: validaciones de cada pantalla y prefijos', { skip, timeout: 90
     assert.equal(await page.textContent('#e-tel'), '');
     await page.locator('[data-step="1"] [data-next]').click();
     await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
-    // Pantalla 2: las cinco opciones de inversión, las dos cosas obligatorias.
-    assert.deepEqual(await page.$$eval('[data-step="2"] .lf-opt span', (s) => s.map((x) => x.textContent.trim())), ['Menos de 300 €', 'Entre 300 y 600 €', 'Entre 600 y 1.500 €', 'Más de 1.500 €', 'Aún no lo sé']);
+    // Pantalla 2: qué necesita y las cinco opciones de inversión; las tres preguntas obligatorias.
+    const labels = (name) => page.$$eval(`[data-step="2"] .lf-opt:has(input[name="${name}"]) span`, (s) => s.map((x) => x.textContent.trim()));
+    assert.deepEqual(await labels('servicio'), ['Redes sociales', 'Meta Ads', 'Las dos', 'Aún no lo sé']);
+    assert.deepEqual(await labels('presupuesto'), ['Menos de 300 €', 'Entre 300 y 600 €', 'Entre 600 y 1.500 €', 'Más de 1.500 €', 'Aún no lo sé']);
     await page.click('[data-ck="reject"]').catch(() => {});
     await page.click('[data-submit]');
+    assert.equal(await page.textContent('#e-servicio'), 'Elige qué necesitas.');
     assert.equal(await page.textContent('#e-perfil'), 'Escribe tu Instagram o tu web.');
     assert.equal(await page.textContent('#e-presupuesto'), 'Elige cuánto podrías invertir al mes.');
     assert.equal(log.leads.length, 0);
@@ -627,16 +643,19 @@ test('formulario: validaciones de cada pantalla y prefijos', { skip, timeout: 90
     await page.fill('#f-perfil', 'no tengo');
     await page.click('[data-submit]');
     assert.equal(log.leads.length, 0, 'sin inversión no se envía');
-    await choose(page, page.locator('[data-step="2"] .lf-opt', { hasText: 'Aún no lo sé' }));
+    await choose(page, opt(page, 'presupuesto', 'Aún no lo sé'));
     assert.equal(await page.textContent('#e-presupuesto'), '');
+    await page.click('[data-submit]');
+    assert.equal(log.leads.length, 0, 'sin decir qué necesita no se envía');
+    await choose(page, opt(page, 'servicio', 'Redes sociales'));
     await page.click('[data-submit]');
     await doneVisible(page);
     const lead = log.leads.at(-1);
-    assert.deepEqual([lead.servicio, lead.sector, lead.sector_otro, lead.presupuesto, lead.perfil, lead.prefijo], ['', '', '', 'nose', 'no tengo', 'OTRO']);
+    assert.deepEqual([lead.servicio, lead.sector, lead.sector_otro, lead.presupuesto, lead.perfil, lead.prefijo], ['redes', '', '', 'nose', 'no tengo', 'OTRO']);
     // WhatsApp se abre al momento: la fila llega al Sheet un instante después.
     for (let i = 0; i < 80 && sheetState.calls.at(-1)?.lead?.whatsapp !== '+447911123456'; i++) await new Promise((r) => setTimeout(r, 100));
     const row = sheetState.calls.at(-1).lead;
-    assert.deepEqual([row.whatsapp, row.necesita, row.negocio, row.inversion, row.perfil, row.perfil_url], ['+447911123456', '', '', 'Aún no lo sé', 'no tengo', '']);
+    assert.deepEqual([row.whatsapp, row.necesita, row.negocio, row.inversion, row.perfil, row.perfil_url], ['+447911123456', 'Gestión de redes sociales', '', 'Aún no lo sé', 'no tengo', '']);
     assert.deepEqual(log.errors, []);
   } finally {
     await browser.close();
@@ -651,11 +670,13 @@ test('formulario: borrador al recargar, doble clic, mínimo de 3 s y Contact una
     await page.fill('#f-tel', '600000000');
     await page.locator('[data-step="1"] [data-next]').click();
     await page.fill('#f-perfil', '@prueba');
-    await page.locator('[data-step="2"] .lf-opt', { hasText: 'Más de 1.500 €' }).click();
+    await opt(page, 'servicio', 'Meta Ads').click();
+    await opt(page, 'presupuesto', 'Más de 1.500 €').click();
     // Recargar a mitad: vuelve a la misma pantalla con las respuestas.
     await page.reload();
     await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
     assert.equal(await page.isChecked('input[name="presupuesto"][value="mas1500"]'), true);
+    assert.equal(await page.isChecked('input[name="servicio"][value="ads"]'), true);
     assert.equal(await page.inputValue('#f-perfil'), '@prueba');
     await page.click('[data-back]');
     assert.equal(await page.isVisible('[data-step="1"]'), true);
@@ -670,7 +691,8 @@ test('formulario: borrador al recargar, doble clic, mínimo de 3 s y Contact una
     await page.keyboard.press('Enter');
     await page.locator('[data-step="2"]').waitFor({ state: 'visible' });
     await page.fill('#f-perfil', '@prueba');
-    await page.locator('[data-step="2"] .lf-opt', { hasText: 'Menos de 300 €' }).click();
+    await opt(page, 'servicio', 'Meta Ads').click();
+    await opt(page, 'presupuesto', 'Menos de 300 €').click();
     const before = log.leads.length;
     // Momento en que la app dio el formulario por abierto (lo guarda en el borrador).
     const t0 = await page.evaluate(() => JSON.parse(sessionStorage.getItem('aas_form')).t0);

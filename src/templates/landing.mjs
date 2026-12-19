@@ -10,7 +10,7 @@ import {
   SITE, CTA, RATING, META, HERO, VIDEO_TESTIMONIALS, STEPS, HEADLINES, PAINS, RESULTS, VDN, EXONERIS, VYTALGROUP, WORK, ACCOUNTS, TESTIMONIALS,
   ABOUT, FORM, FAQS, CLOSING,
 } from '../data/content.mjs';
-import { PRESUPUESTOS } from '../../shared/options.js';
+import { PRESUPUESTOS, SERVICIOS } from '../../shared/options.js';
 import { COUNTRIES, OTHER } from '../../shared/phone.js';
 import { head, header, footer, stickyCta, cookieBanner, serverMeasurement } from './layout.mjs';
 
@@ -256,10 +256,11 @@ function formNotice(ctx) {
   return `Uso tus datos para responderte y, ${measure} Responsable: AAS Marketing. Más información y tus derechos en la ${policy}.`;
 }
 
-// Formulario en dos pantallas: 1) nombre y WhatsApp; 2) Instagram o web e
-// inversión al mes. "¿Qué necesitas?" y el tipo de negocio ya no se preguntan
-// (se envían vacíos para que las columnas del Sheet no se muevan).
+// Formulario en dos pantallas: 1) nombre y WhatsApp; 2) qué necesita, Instagram
+// o web e inversión al mes. El tipo de negocio ya no se pregunta (va vacío para
+// que las columnas del Sheet no se muevan).
 function form(ctx) {
+  const services = SERVICIOS.map((s) => `<label class="lf-opt"><input type="radio" name="servicio" value="${s.id}"><span>${esc(s.short || s.label)}</span></label>`).join('\n            ');
   const budgets = PRESUPUESTOS.map((b) => `<label class="lf-opt"><input type="radio" name="presupuesto" value="${b.id}"><span>${esc(b.label)}</span></label>`).join('\n            ');
   const prefixes = COUNTRIES.map((c) => `<option value="${c.iso}"${c.iso === 'ES' ? ' selected' : ''}>${esc(c.name)} +${c.code}</option>`).join('')
     + `<option value="${OTHER}">Otro país (escribe el prefijo)</option>`;
@@ -305,6 +306,13 @@ function form(ctx) {
         </div>
 
         <div class="lf-step" data-step="2" data-title="Tu negocio" hidden>
+          <fieldset class="lf-field" aria-describedby="e-servicio">
+            <legend class="lf-label">¿Qué necesitas?</legend>
+            <div class="lf-options lf-budget">
+            ${services}
+            </div>
+            <p class="lf-err" id="e-servicio" data-err></p>
+          </fieldset>
           <div class="lf-field">
             <label class="lf-label" for="f-perfil">Tu Instagram o web</label>
             <input class="lf-input" id="f-perfil" name="perfil" type="text" maxlength="200" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="@tunegocio o tunegocio.com" aria-describedby="e-perfil">

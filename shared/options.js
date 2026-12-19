@@ -2,7 +2,8 @@
 // servidor (lib/lead.js), así que las etiquetas solo se cambian aquí.
 
 export const SERVICIOS = [
-  { id: 'redes', label: 'Gestión de redes sociales' },
+  // `short`: el texto del botón en el formulario; `label`/`long`, el del Sheet y WhatsApp.
+  { id: 'redes', label: 'Gestión de redes sociales', short: 'Redes sociales' },
   { id: 'ads', label: 'Meta Ads' },
   { id: 'ambas', label: 'Las dos', long: 'Las dos (redes y Meta Ads)' },
   { id: 'nose', label: 'Aún no lo sé' },

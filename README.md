@@ -112,12 +112,12 @@ sin punto final y con una sola tipografía.
    (Javier) a los lados. La banda de cifras ya no sale (las cifras siguen en
    `STATS` para las historias).
 4. **Formulario** (`#formulario`) en 2 pantallas ("1 de 2" / "2 de 2"):
-   nombre y WhatsApp (+34 por defecto, teclado numérico); después "Tu Instagram
-   o web" y "¿Cuánto podrías invertir al mes?". Botón "Enviar y abrir WhatsApp" y
-   debajo "Te respondo yo personalmente en menos de 24 h. Sin llamadas.". Las
-   preguntas "¿Qué necesitas?" y "Tipo de negocio" ya no están: `servicio`,
-   `sector` y `sector_otro` se envían vacíos para que las columnas Necesita y
-   Negocio del Sheet no se muevan. `utm_content` no tiene columna en el Sheet,
+   nombre y WhatsApp (+34 por defecto, teclado numérico); después "¿Qué
+   necesitas?" (Redes sociales, Meta Ads, Las dos o Aún no lo sé; va a la columna
+   Necesita), "Tu Instagram o web" y "¿Cuánto podrías invertir al mes?". Botón
+   "Enviar y abrir WhatsApp" y debajo "Te respondo yo personalmente en menos de
+   24 h. Sin llamadas.". El tipo de negocio ya no se pregunta: `sector` y
+   `sector_otro` se envían vacíos para que la columna Negocio del Sheet no se mueva. `utm_content` no tiene columna en el Sheet,
    así que no se guarda. Al enviar no espera al servidor: la solicitud sale en segundo plano (y se
    guarda en el navegador para reenviarla si no llega), la pantalla de éxito
    sale al momento y WhatsApp se abre a los 0,15 s con el mensaje escrito.

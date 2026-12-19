@@ -514,16 +514,30 @@
 .lf-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .lf-field + .lf-field { margin-top: 18px; }
 .lf-label { display: block; margin-bottom: 8px; padding: 0; font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; }
-/* Inversión en píldoras: las cinco, el botón y la frase de debajo caben en la
-   pantalla del móvil sin bajar. */
-.lf-budget { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Qué necesita e inversión en píldoras compactas: las dos preguntas, el perfil,
+   el botón y la frase de debajo caben en la pantalla del móvil. */
+.lf-budget { display: flex; flex-wrap: wrap; gap: 6px; }
 .lf-budget .lf-opt span {
   justify-content: center;
-  min-height: 48px;
-  padding: 10px 16px;
+  min-height: 44px;
+  padding: 8px 14px;
   border-radius: var(--r-pill);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   white-space: nowrap;
+}
+.lf-step[data-step="2"] .lf-field + .lf-field { margin-top: 14px; }
+.lf-step[data-step="2"] .lf-input { min-height: 50px; }
+.lf-step[data-step="2"] .lf-submit { margin-top: 16px; }
+/* Pantallas bajas (el navegador de Instagram deja unos 664 px): todo un poco más
+   junto para que el botón de enviar quede a la vista. */
+@media (max-height: 760px) {
+  .lf-top { min-height: 36px; }
+  .lf-bar { margin: 4px 0 16px; }
+  .lf-step[data-step="2"] .lf-label { margin-bottom: 6px; }
+  .lf-step[data-step="2"] .lf-budget .lf-opt span { min-height: 40px; padding: 6px 13px; }
+  .lf-step[data-step="2"] .lf-field + .lf-field { margin-top: 12px; }
+  .lf-step[data-step="2"] .lf-input { min-height: 46px; }
+  .lf-step[data-step="2"] .lf-submit { margin-top: 14px; min-height: 52px; }
 }
 .lf-budget .lf-opt span::after { content: none; }
 .lf-budget .lf-opt input:checked + span { background: var(--ink); color: #fff; }
